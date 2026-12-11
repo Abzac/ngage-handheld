@@ -22,10 +22,7 @@ LINE='#263849'
 FOCUS='#16364c'
 FONT='/mnt/vendor/bin/default.ttf'
 TILE_CONTROL=Path('/mnt/mmc/N-Gage-Menu/manage.py')
-try:
-    RUSSIAN=Path('/mnt/vendor/oem/language.ini').read_text().strip() in ('6','ru_RU')
-except OSError:
-    RUSSIAN=False
+RUSSIAN = os.environ.get('NGAGE_LANGUAGE', 'en').strip().lower().replace('-', '_').split('_')[0] == 'ru'
 ENGLISH={
     'Настройки NGVM':'NGVM options','Сохранения NGVM':'NGVM saves','Сохранения EKA2L1':'EKA2L1 saves',
     'Диск C: телефона':'Phone drive C','Изменения карты E:':'Card E changes',
@@ -86,9 +83,30 @@ ENGLISH={
     'Файлы комплекта повреждены. Восстанови N-Gage-Menu из архива.':'Restore the N-Gage-Menu folder from the recovery archive.',
     'Это комплект для другой версии оболочки.':'This package is for a different menu version.',
     'У системной темы уже есть своя иконка ngage.png.':'The system theme already has its own ngage.png icon.',
+    'Недопустимая настройка': 'Invalid setting',
+    'Недопустимая мягкость': 'Invalid edge softness',
+    'Не удалось проверить работающие игры': 'Could not check for running games',
+    'Сначала закрой игру N-Gage': 'Close the N-Gage game first',
+    'Сначала закрой игру': 'Close the game first',
+    'У этой игры уже чистый диск': 'This game drive is already clean',
+    'Копия не найдена': 'Backup not found',
+    'Изменился штатный скрипт запуска. Нужна сверка версии.': 'The stock startup script has changed. Check its version.',
+    'Версия N-Gage Settings изменилась. Нужна сверка приложения.': 'N-Gage Settings has changed. Check the installed version.',
+    'Изменилась версия оболочки или скрипта запуска. Нужна сверка версии.': 'The menu or startup script has changed. Check firmware compatibility.',
+    'Другой файл по пути ': 'Unexpected file at ',
+    'Файл изменился во время записи. Повтори операцию.': 'The file changed during the update. Try again.',
 }
+
+RUSSIAN_LABELS = {value: key for key, value in ENGLISH.items()}
+
 def tr(text):
-    return text if RUSSIAN else ENGLISH.get(text,text)
+    if RUSSIAN:
+        if text.startswith('Unexpected file at '):
+            return 'Другой файл по пути ' + text[len('Unexpected file at '):]
+        return RUSSIAN_LABELS.get(text, text)
+    if text.startswith('Другой файл по пути '):
+        return 'Unexpected file at ' + text[len('Другой файл по пути '):]
+    return ENGLISH.get(text, text)
 
 fonts={}
 def font(size):

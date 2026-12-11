@@ -38,4 +38,4 @@ The native tile requires the **version-matched menu kit** and selector for this 
 - The 176 × 208 image is displayed at **352 × 416**. Adjust **Edge Softness** in Shader Parameters. The shader works independently of the optional frame artwork.
 - Saves are separated by emulator under `/mnt/mmc/saves_RA/Roms/N-Gage/{NGVM,EKA2L1}/`. Use the corresponding Settings section to back up, reset or restore progress. NGVM Fast Boot is specific to NGVM.
 
-See the [Russian device guide](Handheld.md) for additional menu details.
+See the [device guide](Handheld.md) for controls and save recovery. A [Russian translation](Handheld.ru.md) is available. N-Gage Settings starts in English. To select Russian explicitly, launch it with `NGAGE_LANGUAGE=ru`.

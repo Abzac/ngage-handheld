@@ -37,15 +37,15 @@ def checked_package():
     files = json.loads((KIT/'files.json').read_text())
     expected = {'menu.bin', 'stock-menu.bin', 'dmenu_ln.stock', 'ngage.png', 'start.sh', 'route.py', 'shortcuts.py', 'settings.py', 'manage.py'}
     if set(files) != expected or any(digest(KIT/name) != files[name] for name in expected):
-        raise ValueError('Файлы комплекта повреждены. Восстанови N-Gage-Menu из архива.')
+        raise ValueError('Restore the N-Gage-Menu folder from the recovery archive.')
     if (files['dmenu_ln.stock'], files['menu.bin'], files['stock-menu.bin'], files['ngage.png']) != (SELECTOR_SHA, MENU_SHA, STOCK_REFRESH_SHA, ICON_SHA):
-        raise ValueError('Это комплект для другой версии оболочки.')
+        raise ValueError('This package is for a different menu version.')
     return files
 
 def patched_selector(original, files):
     marker = b'    MISCBIN="/mnt/vendor/bin/muos1.bin"\n'
     if sha(original) != SELECTOR_SHA or original.count(marker) != 1:
-        raise ValueError('Изменился штатный скрипт запуска. Нужна сверка версии.')
+        raise ValueError('The stock startup script has changed. Check its version.')
     checks = [(STOCK_SHA, STOCK)]
     checks.extend((files[name], KIT/name) for name in ('menu.bin', 'stock-menu.bin', 'start.sh', 'route.py', 'shortcuts.py'))
     rows = '\n'.join(f'{checksum}  {path}' for checksum, path in checks)
@@ -76,7 +76,7 @@ def sync_dir(directory):
 def atomic(path, data, *, expected, owner=None, mode=None):
     current = digest(path)
     if path.is_symlink() or (path.exists() and current is None) or current not in expected:
-        raise ValueError('Другой файл по пути '+str(path))
+        raise ValueError('Unexpected file at '+str(path))
     if current == sha(data):
         return
     with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.ngage-', delete=False) as out:
@@ -90,7 +90,7 @@ def atomic(path, data, *, expected, owner=None, mode=None):
             out.flush()
             os.fsync(out.fileno())
             if digest(temp) != sha(data) or digest(path) != current:
-                raise ValueError('Файл изменился во время записи. Повтори операцию.')
+                raise ValueError('The file changed during the update. Try again.')
             os.replace(temp, path)
             sync_dir(path.parent)
         finally:
@@ -107,7 +107,7 @@ def install_settings(files):
     if installed == files['settings.py']:
         return
     if installed not in (PREVIOUS_SETTINGS, FIRST_SWITCH):
-        raise ValueError('Версия N-Gage Settings изменилась. Нужна сверка приложения.')
+        raise ValueError('N-Gage Settings has changed. Check the installed version.')
     if installed == PREVIOUS_SETTINGS:
         atomic(KIT/'settings.original.py', SETTINGS.read_bytes(), expected=(None, PREVIOUS_SETTINGS))
     atomic(SETTINGS, (KIT/'settings.py').read_bytes(), expected=(installed,))
@@ -128,16 +128,16 @@ def operation(action):
     current = digest(SELECTOR)
     if action == 'status':
         if digest(STOCK) != STOCK_SHA:
-            return 'Новая версия оболочки. Нужна адаптация плитки.'
+            return 'The new firmware needs a compatible N-Gage tile.'
         if current not in (SELECTOR_SHA, hook_hash):
-            return 'Изменился скрипт запуска. Нужна сверка версии.'
+            return 'The startup script changed. Check firmware compatibility.'
         if not Path('/mnt/vendor/muos1.ini').is_file():
-            return 'Выбран другой стиль системного меню.'
+            return 'Another system menu style is active.'
         if FAILED.exists() and FLAG.exists():
-            return 'Запущена штатная оболочка после ошибки.'
+            return 'Stock Menu was selected after a launch error.'
         if digest(FLAG) == sha(TILE_MODE) and current == hook_hash and digest(ICON) == ICON_SHA:
-            return 'Выбрана оболочка с плиткой N-Gage.'
-        return 'Выбрана штатная оболочка.'
+            return 'N-Gage Menu is selected.'
+        return 'Stock Menu is selected.'
 
     compatible = (digest(STOCK) == STOCK_SHA and current in (SELECTOR_SHA,hook_hash)
                   and Path('/mnt/vendor/muos1.ini').is_file())
@@ -147,17 +147,17 @@ def operation(action):
             atomic(SELECTOR, original, expected=(hook_hash,), owner=(info.st_uid, info.st_gid), mode=stat.S_IMODE(info.st_mode))
         if digest(ICON) == ICON_SHA:
             remove(ICON)
-        return 'Выбрана штатная оболочка. Переключение при выходе.'
+        return 'Stock Menu selected. Exit Settings to open it.'
     if not compatible:
-        raise ValueError('Изменилась версия оболочки или скрипта запуска. Нужна сверка версии.')
+        raise ValueError('The menu or startup script has changed. Check firmware compatibility.')
     subprocess.run(['/bin/bash', '-n'], input=patched, check=True)
     subprocess.run(['/bin/sh', '-n', str(KIT/'start.sh')], check=True)
     install_settings(files)
     if action == 'enable':
         if not ((SETTINGS.parent/'ports.py').is_file() and (SETTINGS.parent.parent/'ngvm_quick_library.so').is_file()):
-            raise ValueError('На карте отсутствует установленный эмулятор N-Gage.')
+            raise ValueError('The N-Gage emulator is missing from the card.')
         if digest(ICON) not in (None, ICON_SHA) or ICON.is_symlink():
-            raise ValueError('У системной темы уже есть своя иконка ngage.png.')
+            raise ValueError('The system theme already has its own ngage.png icon.')
         icon_stat = (ICON.parent/'ports.png').stat()
         atomic(ICON, (KIT/'ngage.png').read_bytes(), expected=(None, ICON_SHA), owner=(icon_stat.st_uid, icon_stat.st_gid), mode=0o644)
 
@@ -169,10 +169,10 @@ def operation(action):
         if digest(ICON) == ICON_SHA:
             remove(ICON)
         atomic(FLAG, PORTS_MODE, expected=(None,sha(PORTS_MODE),sha(TILE_MODE)))
-        return 'Выбрана штатная оболочка. Переключение при выходе.'
+        return 'Stock Menu selected. Exit Settings to open it.'
     switch(True)
     atomic(FLAG, TILE_MODE, expected=(None,sha(TILE_MODE),sha(PORTS_MODE)))
-    return 'Плитка N-Gage включена. Она появится при выходе из настроек.'
+    return 'N-Gage Menu enabled. Exit Settings to open it.'
 
 if __name__ == '__main__':
     import fcntl

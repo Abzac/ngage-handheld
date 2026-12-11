@@ -50,7 +50,7 @@ def options(root=ROOT):
 
 def set_option(key, value, root=ROOT):
     if key not in DEFAULT or type(value) is not bool:
-        raise ValueError('Недопустимая настройка')
+        raise ValueError('Invalid setting')
     current = options(root)
     current[key] = value
     atomic_write(root/'settings/options.json', json.dumps(current,indent=2)+'\n')
@@ -98,7 +98,7 @@ def set_shader(on,root=ROOT):
     update_value(root/'appearance/session.cfg','video_shader_enable','true' if on else 'false')
 
 def set_softness(value,root=ROOT):
-    if not isinstance(value,int) or not 0<=value<=100: raise ValueError('Недопустимая мягкость')
+    if not isinstance(value,int) or not 0<=value<=100: raise ValueError('Invalid edge softness')
     paths = presets(root)
     target = next((p for p in paths if p.is_file()),paths[0])
     ref = os.path.relpath(root/'appearance/shaders/N-Gage-Soft.glslp',target.parent)
@@ -110,12 +110,12 @@ def activity_lock(root=ROOT):
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError:
         lock.close()
-        raise ValueError('Сначала закрой игру N-Gage') from None
+        raise ValueError('Close the N-Gage game first') from None
     return lock
 
 def game_active():
     p=subprocess.run(['pgrep','-x','retroarch(64)?'],stdout=subprocess.DEVNULL)
-    if p.returncode not in (0,1): raise OSError('Не удалось проверить работающие игры')
+    if p.returncode not in (0,1): raise OSError('Could not check for running games')
     return p.returncode==0
 
 def volume(title,root=ROOT):
@@ -154,12 +154,12 @@ def copy_atomic(source,path):
 
 def change_volume(title,restore=None,root=ROOT):
     with activity_lock(root):
-        if game_active():raise ValueError('Сначала закрой игру')
+        if game_active():raise ValueError('Close the game first')
         disk=volume(title,root)
         if restore is None:
-            if not disk.is_file():raise ValueError('У этой игры уже чистый диск')
+            if not disk.is_file():raise ValueError('This game drive is already clean')
             disk.rename(new_backup(title,'reset',root))
         else:
-            if restore not in backups(title,root):raise ValueError('Копия не найдена')
+            if restore not in backups(title,root):raise ValueError('Backup not found')
             if disk.exists():copy_atomic(disk,new_backup(title,'restore',root))
             copy_atomic(restore,disk)

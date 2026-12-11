@@ -1,62 +1,28 @@
-# Два ядра N-Gage на RG35XX SP
+# Playing N-Gage games on the RG35XXSP
 
-В **RetroArch → N-Gage** выдели игру и нажми **Y**. Стрелками выбери **EKA2L1_libretro.so** или **NGVM_libretro.so**. Нажми **A**, чтобы поставить зелёную галочку, **B**, чтобы вернуться к обложкам, и **A**, чтобы запустить игру. Галочка сохраняется отдельно для каждого имени карты. Для новой игры используется NGVM.
+[Русский](Handheld.ru.md)
 
-## Во время игры
+In **RetroArch → N-Gage**, highlight a game and press **Y** to select a core. Press **A** to confirm, **B** to return to the library, then **A** to launch. The choice is saved for that card name. New games default to NGVM.
 
-| Действие | Как сделать |
-|---|---|
-| Посмотреть управление | **M + Start** ставит игру на паузу и показывает памятку. Влево и вправо листают страницы. **B** или повторное **M + Start** возвращает в игру. |
-| Вызвать Quick Menu | Нажми **M**. В меню **A** подтверждает, **B** возвращает. |
-| Настроить сглаживание | Открой **Shaders → Shader Parameters → Edge Softness (%)**. Шаг составляет 5 процентных пунктов. Общую степень также можно выставить в **N-Gage Settings**. |
-| Выйти в список | Выбери **Exit** или **Quit** в самой игре, когда этот пункт завершает её приложение Symbian. На EKA2L1 также работает **M → Close Content**. |
+| Action | Controls |
+| --- | --- |
+| View the game controls | **M + Start** pauses the game. Use Left/Right for more pages. **B** or **M + Start** resumes. |
+| Open Quick Menu | Press **M**. **A** confirms and **B** goes back. |
+| Adjust smoothing | Open **Shaders → Shader Parameters → Edge Softness (%)**. The image remains at 352 × 416. |
+| Return to the game list | Use the game's Exit option if it closes the Symbian application. In EKA2L1 you can also use **M → Close Content**. |
 
-Оба ядра используют экран игры 176 × 208, который занимает 352 × 416 пикселей панели. Шейдер и выбранная рамка общие. Управление берётся из `/mnt/mmc/Roms/N-Gage/Keys/<название игры>.keys`. При его отсутствии работает базовая раскладка. В ней **X** даёт Nokia OK, **R2 + крестовина** вводит 2/4/6/8, **L2 + R2** вводит 0, короткое нажатие **R2** вводит решётку. **Select** и **Start** нажимают левую и правую экранные клавиши Nokia.
+A matching file in `Roms/N-Gage/Keys/` supplies per-game controls. With the default layout, **X** is Nokia OK, **R2 + D-pad** enters 2/4/6/8, **L2 + R2** enters 0, and tapping **R2** enters #. **Select** and **Start** are the left and right Nokia soft keys.
 
-## Карты и сохранения
+## Saves and recovery
 
-Исходная `.mmc` лежит в `/mnt/mmc/Roms/N-Gage`. Оба ядра открывают её для чтения. Прогресс хранится на TF-1 в `/mnt/mmc/saves_RA/Roms/N-Gage/`, отдельно для каждого ядра.
+Both cores read the original MMC image without modifying it. Saves are under `/mnt/mmc/saves_RA/Roms/N-Gage/`.
 
-| Ядро | Внутри папки сохранений | Что там лежит |
-|---|---|---|
-| NGVM | `NGVM/<игра>/<игра>.mmc.sav` | Диск C телефона, 1 МиБ. |
-| NGVM | `NGVM/<игра>/E/<SHA-256 карты>.delta` | Изменённые сектора карты E по 512 байт, сжатые gzip. Файл появляется при первой записи, которая изменила содержимое карты. |
-| EKA2L1 | `EKA2L1/<игра>/<SHA-256 карты>/` | Папки `c`, `d` и `e`, установочный `card.zip` и запись о регистрации игры. При первом запуске файлы карты устанавливаются в `e`. Следующий запуск открывает эту же папку со всеми изменениями. |
+| Path relative to the save directory | Contents |
+| --- | --- |
+| `NGVM/<game>/<game>.mmc.sav` | The 1 MiB phone drive C. |
+| `NGVM/<game>/E/<card SHA-256>.delta` | Changed 512-byte sectors of card E, compressed with gzip. Created when a write changes the card. |
+| `EKA2L1/<game>/<card SHA-256>/` | The game's C, D and E directories, card installation archive and registration record. |
 
-В **Apps → N-Gage Settings → NGVM saves** выбери игру и диск. Можно очистить только E и сохранить прогресс на C. В **EKA2L1 saves** сброс действует на весь профиль выбранной игры, включая C, D, E и все её версии карты. В обоих разделах перед сбросом создаётся резервная копия, которую можно восстановить из того же меню. Общие копии лежат в `saves_RA/Roms/N-Gage/Backups`.
+In **Apps → N-Gage Settings**, open the relevant core's saves section. NGVM can clear changes on E independently of C. Resetting an EKA2L1 game profile covers its drives and card revisions. Both sections make a backup before resetting and can restore it later. Shared backups are in `Backups/` under the save directory.
 
-Снимок загрузки Nokia принадлежит NGVM. Его можно пересобрать в **NGVM options**. Исходные данные до переноса также сохранены на SP в `/mnt/mmc/N-Gage-PoC/storage-backups/before-sector-saves.zip`.
-
-На оригинальной QD фирменная MMC доступна только для чтения. Рекорды и контрольные точки сохраняются в памяти телефона. Их можно перенести на обычную записываемую карту через **Tools → Game mgr. → Backup**. [Руководство Nokia, стр. 13](https://www.videogameconsolelibrary.com/images/handhelds/manuals/04_nokia-n-gage-qd.pdf#page=13) · [Резервные копии, стр. 16](https://i.smartphone.ua/docs/instr/Nokia_N_Gage_QD_UG_en.pdf#page=16)
-
-На SP у Puzzle Bobble VS найден `C:\System\Apps\PuzzleBobbleVS\PBVS.dat`. Все 102 файла установленного диска E совпали с файлами дистрибутива. В отдельном тесте EKA2L1 сама игра открыла добавленный файл на E при двух запусках с полным завершением процесса между ними. В тесте NGVM запись гостевого ARM-кода создала на копии карты FAT-файл. Следующий процесс восстановил его из четырёх секторов в файле изменений размером 391 байт. Исходный образ совпал побайтно.
-
-## Что проверено на SP
-
-На физической RG35XX SP проверены выбор по Y и галочка при повторном входе, запуск обоих ядер через один список, кнопки и памятка Puzzle Bobble VS, двухстраничная памятка Asphalt Urban GT и регулятор Edge Softness. Данные профилей проверены для 28 установленных игр. Проверка охватила 442 действия, включая 62 сочетания. Парсер прочитал содержимое всех 28 карт. Игровая совместимость остальных названий требует индивидуальной проверки.
-
-В Puzzle Bobble команда **Exit** на установленной сборке вернула список за **2,90 с**. В этот момент оба процесса, RetroArch и рабочий процесс EKA2L1, завершились. При проверке звука RetroArch принял порцию из 735 стереокадров при 44,1 кГц с пиком 3302 в 16-битном PCM. Динамик во время теста был выключен.
-
-В первом Asphalt проверен управляемый заезд **Arcade → Free Race → 4×4 SUV → Hummer → Miami**. На A машина разогналась, по R1 сработало нитро. Из гонки **M → Close Content** вернул список игр. В отдельном сеансе гостевой поток Asphalt завершился с ошибкой чтения по адресу `0x74`. Такая же ошибка есть в журнале ранее испытанного исходного ядра. Условие её появления пока точно не установлено.
-
-## Восстановление
-
-Чтобы вернуть предыдущее ядро EKA2L1 с пределом ожидания 100 мс, выйди из игры и выполни на SP
-
-```sh
-python3 -B /mnt/mmc/N-Gage-Menu/Before-EKA2L1-Audio-Wait/publish_audio_wait.py rollback
-```
-
-Этот откат сохраняет исправления системных картинок и нажатий при загрузке. Если нужно откатить и их, следующим запусти
-
-```sh
-python3 -B /mnt/mmc/N-Gage-Menu/Before-EKA2L1-Menu-Input/publish_menu_input.py rollback
-```
-
-Скрипт сверяет контрольные суммы и возвращает предыдущий файл ядра. Резервная копия находится в той же папке.
-
-**Apps → N-Gage Settings → System Menu → Stock Menu** возвращает штатный режим с ярлыками в PORTS. Архив `/mnt/mmc/N-Gage-Menu/Before-Core-Selector` относится к прежней версии выбора ядра. Команда ниже предназначена для той версии и проверяет её контрольные суммы. Для версии с общим каталогом сохранений резервная копия указана выше.
-
-```sh
-python3 -B /mnt/mmc/N-Gage-Menu/Before-Core-Selector/upgrade.py rollback
-```
+To rebuild the NGVM boot snapshot, open **NGVM options**. To return to the PORTS launcher on a supported installation, use **System Menu → Stock Menu**.
