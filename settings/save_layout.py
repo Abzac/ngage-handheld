@@ -8,7 +8,7 @@ import shutil
 import tempfile
 import time
 
-VOLUMES={'C':'NGVM','E':'NGVM','Profile':'EKA2L1'}
+VOLUMES={'C':'Shared','E':'NGVM','Profile':'EKA2L1'}
 
 def save_root(runtime):
     return runtime.parent/'saves_RA'/'Roms'/'N-Gage'
@@ -19,13 +19,16 @@ def safe_title(title):
     return title
 
 def data_path(runtime,title,kind):
-    base=save_root(runtime)/VOLUMES[kind]/safe_title(title)
-    if kind=='C': return base/(title+'.mmc.sav')
-    if kind=='E': return base/'E'
-    return base
+    title=safe_title(title)
+    if kind=='C': return save_root(runtime)/title/'C'
+    if kind=='E': return save_root(runtime)/title/'NGVM-E'
+    return save_root(runtime)/VOLUMES[kind]/title
 
 def game_list(runtime,engine,known):
-    cards={p.stem for p in (runtime.parent/'Roms'/'N-Gage').glob('*') if p.is_file() and p.suffix.lower()=='.mmc'}
+    import sys
+    sys.path.insert(0,str(runtime/'library'))
+    from library_scan import discover,title
+    cards={title(p) for p in discover(runtime.parent/'Roms'/'N-Gage')}
     base=save_root(runtime)/engine
     if base.is_dir():
         cards.update(p.name for p in base.iterdir() if p.is_dir() and not p.name.startswith('.'))
@@ -40,13 +43,12 @@ def backup_name(runtime,title,kind,reason):
     folder=save_root(runtime)/'Backups'/VOLUMES[kind]/safe_title(title)/kind
     folder.mkdir(parents=True,exist_ok=True)
     name=datetime.now().strftime('%Y%m%d-%H%M%S')+f'-{time.time_ns()%10**9:09d}-{reason}'
-    path=folder/(name+('.sav' if kind=='C' else ''))
+    path=folder/name
     if path.exists(): raise FileExistsError(path)
     return path
 
 def has_data(runtime,title,kind):
     path=data_path(runtime,title,kind)
-    if kind=='C': return path.is_file()
     if not path.is_dir(): return False
     return any(path.glob('*.delta')) if kind=='E' else any(path.iterdir())
 
@@ -79,8 +81,9 @@ def prepare_ngvm(card,runtime):
     for kind in ('C','E'): finish_restore(runtime,card.stem,kind)
     c=data_path(runtime,card.stem,'C')
     e=data_path(runtime,card.stem,'E')
-    c.parent.mkdir(parents=True,exist_ok=True)
+    c.mkdir(parents=True,exist_ok=True)
+    e.mkdir(parents=True,exist_ok=True)
     digest=hashlib.sha256()
     with card.open('rb') as f:
         for block in iter(lambda:f.read(1024*1024),b''): digest.update(block)
-    return {'NGVM_SAVE_FILE':str(c),'NGVM_E_DELTA':str(e/(digest.hexdigest()+'.delta'))}
+    return {'NGVM_C_ROOT':str(c),'NGVM_E_DELTA':str(e/(digest.hexdigest()+'.delta'))}

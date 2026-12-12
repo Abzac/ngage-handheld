@@ -1,41 +1,37 @@
 # N-Gage on the Anbernic RG35XXSP
 
-Browse N-Gage games by their covers, choose an emulator for each title and bring up its controls while playing. This project connects RetroArch, the H700 handheld menu and your own MMC game library. It was developed on the RG35XXSP with Stock OS MOD 4.0.4.
+Play first-generation Nokia N-Gage games from the Apps screen on your RG35XXSP. One offline download includes two ready-to-run emulators, a game browser and 28 game folders with covers and controller profiles. Bring your own Nokia firmware and games. A Windows or Linux computer is enough to copy the files.
 
-| The N-Gage platform tile | Inside the game library |
+**[Download the player from Releases](../../releases/latest)** · **[Install on your card](distribution/START%20HERE.md)** · **[Установка по-русски](distribution/INSTALL.ru.md)**
+
+| Grid | List and cover |
 | --- | --- |
-| ![N-Gage tile alongside PORTS on the RG35XXSP](docs/images/platform-tile.png) | ![Game selection on the RG35XXSP with Asphalt Urban GT 2 cover](docs/images/game-library.png) |
+| ![Games in the N-Gage Menu grid on RG35XXSP](docs/images/library-grid.png) | ![N-Gage Menu list with the selected game's cover](docs/images/library-list.png) |
 
-## What to get
+1. Extract **N-Gage-RG35XXSP-offline.zip**. Copy the contents of **Copy to TF1** to the card partition that already contains **Roms**. Place your **sym.rom** in **N-Gage Setup/System/**. Put each game's card files in `Roms/N-Gage/<game>/E/`. For example, Rayman should have `Roms/N-Gage/Rayman 3/E/System/Apps/RAYMAN3/RAYMAN3.APP`.
+2. On the console open **Applications → Apps → TF-1 → N-Gage Menu**, press **A** at **Initial N-Gage setup**, return to the library and press **A** on a game. **Y** chooses a core per game. **M + Start** shows its controls.
 
-| Companion project | Purpose |
+After playing, back up `saves_RA/Roms/N-Gage/<game>/C/` for the shared phone save. For a full transfer copy both `saves_RA/Roms/N-Gage/` and `Roms/N-Gage/`. Keep the game folder names. See the [backup and controls guide](Handheld.md).
+
+## Which system works?
+
+The hardware reference is the 640 × 480 RG35XXSP (Allwinner H700) on Stock OS MOD 4.0.4. The **Apps** route uses the firmware's RetroArch and Python. The factory 64 GB V1.1.5 image contains the required Apps script support, Python modules and RetroArch binary. Both cores loaded and EKA2L1 initialized the supplied phone ROM with those factory libraries under QEMU. An end-to-end game run on clean factory hardware is still outstanding. The optional **RetroArch → N-Gage** tile requires a matching modified shell. PortMaster, SSH and a compiler are unnecessary for players. [Firmware compatibility and offline evidence](distribution/COMPATIBILITY.md)
+
+## More about the player
+
+- [Installation, firmware identification and adding games](distribution/START%20HERE.md)
+- [Controls, shared saves and recovery](Handheld.md) · [Русская версия](Handheld.ru.md)
+- [Display frames](distribution/BEZELS.md) and [optional MMC tools](distribution/MMC.md)
+- [Rebuild the distribution or the emulator binaries](distribution/BUILD.md)
+
+## Source projects
+
+| Repository | What it provides |
 | --- | --- |
-| [ngvm-libretro](../../../ngvm-libretro) | Native NGVM core, guest kernel, optional Fast Boot and per-game save data. Its H700 build uses the [unicorn](../../../unicorn) fork based on version 2.1.4. |
-| [eka2l1-libretro](../../../eka2l1-libretro) | Alternative emulator. Use its H700 frontend, worker, Mesa runtime and core together when enabling the second choice. |
-| [ngage-catalog](../../../ngage-catalog) | Bilingual game guide, card identification and optional per-game profiles in `keymaps.zip`. |
-| **ngage-handheld** (this repository) | Menu integration, controls overlay, save management and the display shader. |
+| **ngage-handheld** | The player ZIP, Apps launcher, optional platform tile, display settings, shared save paths and release build. |
+| [ngage-catalog](../../../ngage-catalog) | Bilingual game guide, screenshots, downloadable game folders, controller profiles and card recipes. |
+| [ngvm-libretro](../../../ngvm-libretro) | Native NGVM core, on-demand card reads, shared phone storage, Fast Boot, audio and timing improvements. |
+| [eka2l1-libretro](../../../eka2l1-libretro) | Alternative Symbian core and the H700 frontend and worker for input, graphics, shared saves and application exit. |
+| [unicorn](../../../unicorn) | ARM CPU emulation used by NGVM, tuned for the H700. |
 
-You supply the Nokia system data and the games. The scripts use the firmware's AArch64 RetroArch, Python 3 and Pillow. A system-wide RetroArch configuration change is unnecessary.
-
-## Install on an existing H700 N-Gage setup
-
-This checkout contains the integration sources. A fresh stock card still needs a compatible runtime bundle with the built cores, guest assets and runtime configuration. The following paths describe the working SP layout; copying these scripts alone to a blank card will not provision it.
-
-1. Quit RetroArch. Back up the existing N-Gage runtime, menu kit and `/mnt/mmc/saves_RA/Roms/N-Gage/` before updating an installation. Keep your existing runtime configuration and per-game profiles.
-2. Place the core runtime at `/mnt/mmc/N-Gage-PoC/` (the historical directory name used by the launcher). NGVM loads its card or fast-boot core and `a53-poll-hit/libunicorn.so.2` from there. Install the optional EKA2L1 runtime in its `eka2l1/` subdirectory.
-3. On a matching setup, merge the Python files from `settings/` into the runtime's `settings/`, and merge `appearance/` into its `appearance/`. Keep shell scripts executable. Copy `settings/Play-Card.sh` to the runtime root. For the settings entry, place `settings/N-Gage-Settings.sh` in `/mnt/mmc/Roms/APPS/` as `N-Gage Settings.sh`; its optional icon is `Imgs/N-Gage Settings.png`. The app expects the existing runtime marker, logs directory and device configuration.
-4. Put one card per game in `/mnt/mmc/Roms/N-Gage/`. Example: `Asphalt Urban GT 2.mmc`, optional `Imgs/Asphalt Urban GT 2.png` and `Keys/Asphalt Urban GT 2.keys`. The basename must match. Games without a profile use the core's default layout.
-5. For **PORTS**, install `tile/shortcuts.py` in the existing `/mnt/mmc/N-Gage-Menu/` kit. Run `python3 /mnt/mmc/N-Gage-Menu/shortcuts.py show` on the SP to generate the shortcuts. Launch the game from PORTS. On a configured system the menu refresh hook does this when PORTS opens.
-
-## Optional platform tile
-
-The native tile requires the **version-matched menu kit** and selector for this firmware. The shell binary is supplied by the device. The scripts under `tile/` implement mode switching, launch routing and shortcut refresh. They do not form a standalone firmware installer. On an installation with the matching kit already present, open **Applications → Apps → TF-1 → N-Gage Settings**, choose **N-Gage Menu**, then open **RetroArch → N-Gage**. Highlight a game and press **Y** to select its core. Choose **Stock Menu** in Settings to restore the PORTS entries. Retain the kit's original menu and selector backups for rollback.
-
-## While playing
-
-- **M + Start** pauses and shows the controls for the current game. Left/right changes page; **B** returns.
-- **Select / Start** are the Nokia left/right soft keys. In the N-Gage Quick Menu, **A** confirms and **B** goes back.
-- The 176 × 208 image is displayed at **352 × 416**. Adjust **Edge Softness** in Shader Parameters. The shader works independently of the optional frame artwork.
-- Saves are separated by emulator under `/mnt/mmc/saves_RA/Roms/N-Gage/{NGVM,EKA2L1}/`. Use the corresponding Settings section to back up, reset or restore progress. NGVM Fast Boot is specific to NGVM.
-
-See the [device guide](Handheld.md) for controls and save recovery. A [Russian translation](Handheld.ru.md) is available. N-Gage Settings starts in English. To select Russian explicitly, launch it with `NGAGE_LANGUAGE=ru`.
+The archive runs on the handheld. Windows and Linux can prepare the card and use the optional card-building tools. Desktop emulator packages are separate projects.

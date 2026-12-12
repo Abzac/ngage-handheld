@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N-Gage card maker</title>
+<style>body{max-width:42rem;margin:10vh auto;padding:0 1.5rem;background:#111b20;color:#e5efee;font:18px/1.5 system-ui}h1{line-height:1.1}button,a{font:inherit;color:#132b28;background:#aee7d3;padding:.5rem 1rem;border-radius:.45rem;border:0;cursor:pointer}section{border-top:1px solid #536566;padding:1rem 0}#status{white-space:pre-wrap}a{display:inline-block;margin:.3rem}</style>
+<h1>N-Gage card maker</h1><p>Choose an unpacked game or a ZIP with its <code>System/Apps</code> folder. Save the resulting MMC in <b>Roms/N-Gage</b> on TF-1. Everything runs on this computer.</p>
+<section><button id="folderButton">Choose game folder</button> <button id="zipButton">Choose ZIP files</button><input id="folder" type="file" webkitdirectory hidden><input id="zips" type="file" accept=".zip" multiple hidden></section><div id="status" role="status"></div><div id="results"></div>
+<script>
+__CARD_ENGINE__
+const folder=document.getElementById('folder'),zips=document.getElementById('zips'),status=document.getElementById('status'),results=document.getElementById('results');
+document.getElementById('folderButton').onclick=()=>folder.click();document.getElementById('zipButton').onclick=()=>zips.click();
+function offer(entries,title){
+ const result=engine.makeImage(engine.cardRoot(engine.loadTree(entries)));
+ if(!result.app)throw Error('No launchable .app was found. Choose one game with System/Apps.');
+ const a=document.createElement('a');a.download=title+'.mmc';a.href=URL.createObjectURL(new Blob([result.img]));a.textContent='Save '+a.download;results.append(a);
+}
+folder.onchange=async()=>{try{status.textContent='Preparing card…';const entries=[];for(const f of folder.files){entries.push({path:f.webkitRelativePath.split('/').slice(1).join('/'),isDir:false,data:new Uint8Array(await f.arrayBuffer())});}offer(entries,folder.files[0].webkitRelativePath.split('/')[0]);status.textContent='Card ready.';}catch(e){status.textContent=e.message;}};
+zips.onchange=async()=>{let messages=[];for(const f of zips.files){try{status.textContent='Preparing '+f.name;offer(await engine.readZip(new Uint8Array(await f.arrayBuffer())),f.name.replace(/\.zip$/i,''));}catch(e){messages.push(f.name+': '+e.message);}}status.textContent=messages.join('\n')||'Cards ready.';};
+</script></html>

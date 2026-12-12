@@ -1,0 +1,77 @@
+"""Exercise the unpacked release with synthetic card data, without hardware."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+archive=Path(sys.argv[1])
+with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
+    work=Path(work)
+    assert release.testzip() is None
+    assert all(not n.lower().endswith(('.mmc','.rom','.sav')) for n in release.namelist())
+    release.extractall(work)
+    setup=work/'Copy to TF1/N-Gage Setup'
+    assert b'/mnt/mmc/N-Gage Setup' in (work/'Copy to TF1/Roms/APPS/N-Gage Menu.sh').read_bytes()
+    assert b'\r' not in (work/'Copy to TF1/Roms/APPS/N-Gage Menu.sh').read_bytes()
+    apps=work/'Copy to TF1/Roms/APPS'
+    assert [app.name for app in apps.glob('*.sh')]==['N-Gage Menu.sh']
+    sys.path.insert(0,str(setup))
+    from library_scan import discover
+    pins=Path(__file__).resolve().parent/'inputs/N-Gage-game-folders.zip'
+    with zipfile.ZipFile(pins) as templates:
+        assert templates.testzip() is None
+        assert all(release.read('Copy to TF1/'+n)==templates.read(n) for n in templates.namelist())
+        folders=work/'Copy to TF1/Roms/N-Gage'
+        assert len(list(folders.iterdir()))==28 and not discover(folders)
+        for folder in folders.iterdir():
+            assert {p.name for p in folder.iterdir()}=={'E','controls.keys','cover.png'}
+            assert (folder/'cover.png').read_bytes().startswith(b'\x89PNG') and (folder/'controls.keys').stat().st_size>0
+            assert (folder/'E/System').is_dir() and not list((folder/'E/System').iterdir())
+        app=folders/'Rayman 3/E/System/Apps/RAYMAN3/RAYMAN3.APP'
+        app.parent.mkdir(parents=True)
+        app.write_bytes(b'fixture')
+        assert discover(folders)==[folders/'Rayman 3']
+    for part,sha in json.loads((setup/'checksums.json').read_bytes()).items():
+        assert hashlib.sha256((setup/part).read_bytes()).hexdigest()==sha
+        with zipfile.ZipFile(setup/part) as inner:
+            assert inner.testzip() is None
+            assert not any(n.lower().endswith(('.mmc','.rom','.sav')) for n in inner.namelist())
+    with zipfile.ZipFile(setup/'runtime.zip') as runtime:
+        assert runtime.read('library/library_scan.py')==(setup/'library_scan.py').read_bytes()
+        for module in ('library_volume.py','mkdrive.py'):
+            runtime.extract('library/'+module,work)
+        assert 'settings/N-Gage-Settings.sh' not in runtime.namelist()
+        assert 'appearance/frames/Neutral.png' in runtime.namelist()
+        assert 'library/paged_card.py' in runtime.namelist()
+        cpp=runtime.read('eka2l1/libstdc++.so.6')
+        assert b'GLIBCXX_3.4.32\0' in cpp
+        assert max(map(int,re.findall(rb'GLIBC_2\.(\d+)\0',cpp)))<=35, 'C++ runtime needs a newer libc than Stock OS'
+        for path in ('library/folder_library.so','library/folder_paged_library.so','ngvm_cards_library.so','ngvm_quick_library.so','eka2l1/eka2l1_libretro.so','a53-poll-hit/libunicorn.so.2'):
+            elf=runtime.read(path)
+            assert elf[:6]==b'\x7fELF\x02\x01' and int.from_bytes(elf[18:20],'little')==183
+    app=work/'example/System/Apps/Demo/Demo.app'
+    app.parent.mkdir(parents=True)
+    app.write_bytes(b'fake application for packaging only')
+    image=work/'Example.mmc'
+    subprocess.run([sys.executable,str(work/'Optional tools/mkdrive.py'),'--from',str(work/'example'),'--out',str(image)],check=True)
+    with image.open('rb') as f:header=f.read(512)
+    assert header[64:74]==b'NGVMRUN\0E:' and header[510:]==b'\x55\xaa'
+    sys.path.insert(0,str(work/'library'))
+    from library_volume import FolderDrive
+    game=work/'example'
+    before=hashlib.sha256(FolderDrive.open(game)[:]).digest()
+    (game/'cover.png').write_bytes(b'launcher artwork')
+    (game/'controls.keys').write_text('launcher controls')
+    assert hashlib.sha256(FolderDrive.open(game)[:]).digest()==before
+    (game/'E').mkdir()
+    (game/'System').rename(game/'E/System')
+    assert hashlib.sha256(FolderDrive.open(game)[:]).digest()==before
+    (game/'E/extra.txt').write_text('real card extra')
+    explicit=FolderDrive.open(game)[:]
+    assert b'real card extra' in explicit and b'launcher artwork' not in explicit
+    assert b'__CARD_ENGINE__' not in (work/'Optional tools/Make N-Gage cards.html').read_bytes()
+print('Validated install layout, checksums, both AArch64 cores, FAT16 creation and folder metadata isolation.')

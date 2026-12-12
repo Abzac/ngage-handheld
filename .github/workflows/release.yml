@@ -1,0 +1,35 @@
+name: Build offline RG35XXSP release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 distribution/build.py
+      - run: python3 distribution/check_release.py dist/N-Gage-RG35XXSP-offline.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: N-Gage-RG35XXSP
+          path: dist/*
+  publish:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: N-Gage-RG35XXSP
+          path: dist
+      - name: Publish versioned files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "N-Gage for RG35XXSP $RELEASE_TAG" --generate-notes

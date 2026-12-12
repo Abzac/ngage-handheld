@@ -1,28 +1,27 @@
 # Playing N-Gage games on the RG35XXSP
 
-[Русский](Handheld.ru.md)
+[Русский](Handheld.ru.md) · [First installation](distribution/START%20HERE.md)
 
-In **RetroArch → N-Gage**, highlight a game and press **Y** to select a core. Press **A** to confirm, **B** to return to the library, then **A** to launch. The choice is saved for that card name. New games default to NGVM.
+Open **Applications → Apps → TF-1 → N-Gage Menu**. The optional **RetroArch → N-Gage** tile also opens the game library on compatible firmware. Highlight a game and press **A** to play. Press **Y** to choose its emulator. New games default to NGVM.
 
 | Action | Controls |
 | --- | --- |
-| View the game controls | **M + Start** pauses the game. Use Left/Right for more pages. **B** or **M + Start** resumes. |
-| Open Quick Menu | Press **M**. **A** confirms and **B** goes back. |
-| Adjust smoothing | Open **Shaders → Shader Parameters → Edge Softness (%)**. The image remains at 352 × 416. |
-| Return to the game list | Use the game's Exit option if it closes the Symbian application. In EKA2L1 you can also use **M → Close Content**. |
+| See the current game's controls | **M + Start** pauses and opens the guide. Left/Right changes page. **B** resumes. |
+| Open RetroArch Quick Menu | **M** opens the menu. **A** confirms and **B** goes back. |
+| Adjust smoothing | **Shaders → Shader Parameters → Edge Softness**. The picture stays at 352 × 416. |
+| End a session | Use the game's Exit option, or RetroArch **Close Content**. |
 
-A matching file in `Roms/N-Gage/Keys/` supplies per-game controls. With the default layout, **X** is Nokia OK, **R2 + D-pad** enters 2/4/6/8, **L2 + R2** enters 0, and tapping **R2** enters #. **Select** and **Start** are the left and right Nokia soft keys.
+A folder game's **controls.keys** sits next to its **E** directory. A prepared MMC can use `Keys/<title>.keys` under **Roms/N-Gage**. With the default layout, **X** is Nokia OK, **R2 + D-pad** enters 2/4/6/8, **L2 + R2** enters 0 and tapping **R2** enters #. **Select** and **Start** are the Nokia soft keys.
 
 ## Saves and recovery
 
-Both cores read the original MMC image without modifying it. Saves are under `/mnt/mmc/saves_RA/Roms/N-Gage/`.
-
-| Path relative to the save directory | Contents |
+| On TF-1 | What to keep |
 | --- | --- |
-| `NGVM/<game>/<game>.mmc.sav` | The 1 MiB phone drive C. |
-| `NGVM/<game>/E/<card SHA-256>.delta` | Changed 512-byte sectors of card E, compressed with gzip. Created when a write changes the card. |
-| `EKA2L1/<game>/<card SHA-256>/` | The game's C, D and E directories, card installation archive and registration record. |
+| `saves_RA/Roms/N-Gage/<game>/C/` | The game's internal phone drive. NGVM and EKA2L1 use the same files. |
+| `saves_RA/Roms/N-Gage/<game>/NGVM-E/` | NGVM's compressed E-drive changes, keyed to the contents of the base card. |
+| `Roms/N-Gage/<game>/E/` | The folder game's removable card. EKA2L1 can write directly here. |
+| `saves_RA/Roms/N-Gage/EKA2L1/` | EKA2L1's per-image profile when using the optional MMC path. |
 
-In **Apps → N-Gage Settings**, open the relevant core's saves section. NGVM can clear changes on E independently of C. Resetting an EKA2L1 game profile covers its drives and card revisions. Both sections make a backup before resetting and can restore it later. Shared backups are in `Backups/` under the save directory.
+Select a title in N-Gage Menu and press **X → Back up saves** or **Restore latest backup**. Library snapshots go in `saves_RA/Roms/N-Gage/Backups/Library/<game>/`. To preserve everything, including files an EKA2L1 game wrote into its own card folder, close the game and copy both the save tree and the game library to your computer. Reuse the same folder names when restoring.
 
-To rebuild the NGVM boot snapshot, open **NGVM options**. To return to the PORTS launcher on a supported installation, use **System Menu → Stock Menu**.
+NGVM Fast Boot caches a phone startup point. Ordinary game progress is in the folders above. The Fast Boot snapshot belongs to NGVM and can be rebuilt in its settings.

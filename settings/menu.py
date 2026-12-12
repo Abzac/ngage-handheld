@@ -21,9 +21,11 @@ BLUE='#70ceff'
 LINE='#263849'
 FOCUS='#16364c'
 FONT='/mnt/vendor/bin/default.ttf'
+WIZARD=Path(os.environ.get('NGAGE_SETUP_DIR','/mnt/mmc/N-Gage Setup'))/'wizard.py'
 TILE_CONTROL=Path('/mnt/mmc/N-Gage-Menu/manage.py')
 RUSSIAN = os.environ.get('NGAGE_LANGUAGE', 'en').strip().lower().replace('-', '_').split('_')[0] == 'ru'
 ENGLISH={
+    'Установить / добавить игры':'Install / Add games', 'Запустить игру':'Play a game',
     'Настройки NGVM':'NGVM options','Сохранения NGVM':'NGVM saves','Сохранения EKA2L1':'EKA2L1 saves',
     'Диск C: телефона':'Phone drive C','Изменения карты E:':'Card E changes',
     'Профиль игры':'Game profile','Сбросить изменения E:':'Reset card E changes',
@@ -49,7 +51,7 @@ ENGLISH={
     'Сброс и восстановление прогресса отдельной игры.':'Reset or restore progress for one game.',
     'Выбор меню, которое открывается при включении SP.':'Choose the menu that opens when the SP starts.',
     'Включить или восстановить плитку рядом с PORTS.':'Show games in the N-Gage tile, next to PORTS.',
-    'Вернуть исходное меню приставки.':'Show the N-Gage shortcuts in PORTS.',
+    'Вернуть исходное меню приставки.':'Remove the N-Gage tile.',
     'Текущее сохранение попадёт в резервные копии.':'Your current save will be backed up.',
     'Выбери сохранение по дате и времени.':'Select a save by its date and time.',
     'У игры пока нет файла сохранения.':'There is no save for this game yet.',
@@ -158,11 +160,17 @@ class Menu:
     def rows(self):
         if self.page=='main':
             on,strength=visual()
-            return [('shader','Сглаживание',val(on),True),
+            setup = WIZARD
+            install = [('install','Initial N-Gage setup','›',True)] if setup.is_file() else []
+            return [('play','Play a game','›',True)] + install + [('shader','Сглаживание',val(on),True),
                     ('softness','Мягкость краёв',f'{strength} %',on),
                     ('ngvm','Настройки NGVM','›',True),
                     ('NGVM','Сохранения NGVM','›',True),('EKA2L1','Сохранения EKA2L1','›',True),
                     ('tile','Оболочка приставки','›',TILE_CONTROL.is_file())]
+        if self.page=='play':
+            sys.path.insert(0,str(ROOT/'library'))
+            from library_scan import discover,title
+            return [(str(card),title(card),'',True) for card in discover(ROOT.parent/'Roms/N-Gage')]
         if self.page=='ngvm':
             p=options()
             return [('fastboot','Быстрый старт',val(p['fastboot']),True),
@@ -217,7 +225,7 @@ class Menu:
         if key in ('B','M'):
             if self.page=='main':self.running=False
             else:self.page={'copies':'disk','disk':'volumes' if self.engine=='NGVM' else 'games',
-                            'volumes':'games','games':'main','tile':'main','ngvm':'main'}[self.page]
+                            'play':'main','volumes':'games','games':'main','tile':'main','ngvm':'main'}[self.page]
             return
         rows=self.rows()
         if not rows:return
@@ -227,7 +235,14 @@ class Menu:
             return
         item,_,_,active=rows[index]
         if not active:return
+        if self.page=='play' and key=='A':
+            self.play_card=item
+            self.running=False
+            return
         if self.page in ('main','ngvm'):
+            if item=='play' and key=='A':
+                self.page='play'
+                return
             if item in ('fastboot','dynamic_mips','shader') and key in ('A','left','right'):
                 current=visual()[0] if item=='shader' else options()[item]
                 value=not current if key=='A' else key=='right'
@@ -238,6 +253,9 @@ class Menu:
                 old=visual()[1]
                 new=max(0,min(100,old+(-5 if key=='left' else 5)))
                 if old!=new:set_softness(new)
+            elif item=='install' and key=='A':
+                self.running=False
+                self.open_installer=True
             elif item=='rebuild' and key=='A':self.question('rebuild')
             elif item=='ngvm' and key=='A':self.page='ngvm'
             elif item in ('NGVM','EKA2L1') and key=='A':
@@ -266,14 +284,14 @@ class Menu:
         def label(x,y,s,size=21,color=FG):d.text((x,y),tr(s),font=font(size),fill=color,anchor='lm')
         def right(x,y,s,size=21,color=FG):d.text((x,y),tr(s),font=font(size),fill=color,anchor='rm')
         scope={'C':'Диск C: телефона','E':'Изменения карты E:','Profile':'Профиль игры'}[self.kind]
-        title={'main':'Настройки N-Gage','ngvm':'Настройки NGVM','games':'Сохранения '+self.engine,
+        title={'play':'Play a game','main':'Настройки N-Gage','ngvm':'Настройки NGVM','games':'Сохранения '+self.engine,
                'volumes':'Сохранения NGVM','disk':self.engine+' · '+tr(scope),
                'copies':'Резервные копии','tile':'Оболочка приставки'}[self.page]
         label(24,34,title,31)
         if self.page=='main':label(25,75,'Для всех игр N-Gage',19,MUTED)
         elif self.page=='ngvm':label(25,75,'NGVM',19,MUTED)
         elif self.page=='tile':label(25,75,self.tile_status,18,MUTED)
-        elif self.page=='games':label(25,75,'Выбери игру',19,MUTED)
+        elif self.page in ('games','play'):label(25,75,'Выбери игру',19,MUTED)
         else:label(25,75,self.catalog.get(self.game,self.game),20,MUTED)
         rows=self.rows()
         index=self.selected(rows);first=max(0,index-5)
@@ -381,6 +399,10 @@ def run():
                 dirty=True
     finally:
         os.close(fd);screen.close()
+    if getattr(menu,'play_card',None):
+        os.execv(sys.executable,[sys.executable,'-B',str(ROOT/'settings/ports.py'),menu.play_card])
+    if getattr(menu,'open_installer',False):
+        subprocess.run([sys.executable,'-B',str(WIZARD)],check=True)
 
 if __name__=='__main__':
     display=ROOT/'settings/game_display.py'

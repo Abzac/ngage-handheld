@@ -38,7 +38,7 @@ def redirect(data, choices=Path('/mnt/data/misc/.setcore')):
     if len(cmd) != 3 or cmd[0] != VENDOR or cmd[1] not in engines:
         return None
     card = Path(cmd[2])
-    if card.parent != LIBRARY or card.suffix.lower() != '.mmc':
+    if card.parent != LIBRARY or not (card.is_dir() or card.suffix.lower() == '.mmc'):
         return None
     args = ['exec','/usr/bin/python3',LAUNCHER,str(card)]
     engine = engines[cmd[1]] or selected_engine(card, choices)

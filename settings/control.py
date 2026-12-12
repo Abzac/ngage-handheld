@@ -1,14 +1,11 @@
 """Settings and private C: volumes for the N-Gage port."""
-import datetime
 import fcntl
 import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
-import time
 import save_layout
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,45 +118,10 @@ def game_active():
 def volume(title,root=ROOT):
     return save_layout.data_path(root,title,'C')
 
-def backup_dir(title,root):
-    return save_layout.save_root(root)/'Backups'/'NGVM'/save_layout.safe_title(title)/'C'
-
 def backups(title,root=ROOT):
-    folder=backup_dir(title,root)
-    return sorted((p for p in folder.glob('*.sav') if re.fullmatch(r'\d{8}-\d{6}-\d{9}-(reset|restore)\.sav',p.name)),
-                  reverse=True)
-
-def new_backup(title,reason,root):
-    ns=time.time_ns()
-    stamp=datetime.datetime.fromtimestamp(ns//10**9).strftime('%Y%m%d-%H%M%S')
-    folder=backup_dir(title,root)
-    folder.mkdir(parents=True,exist_ok=True)
-    dest=folder/f'{stamp}-{ns%10**9:09d}-{reason}.sav'
-    if dest.exists():raise FileExistsError(dest)
-    return dest
-
-def copy_atomic(source,path):
-    path.parent.mkdir(parents=True,exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as dest:
-        temp=Path(dest.name)
-        try:
-            with source.open('rb') as src:shutil.copyfileobj(src,dest)
-            dest.flush()
-            os.fsync(dest.fileno())
-        except BaseException:
-            temp.unlink(missing_ok=True)
-            raise
-    try:temp.replace(path)
-    finally:temp.unlink(missing_ok=True)
+    return save_layout.copies(root,title,'C')
 
 def change_volume(title,restore=None,root=ROOT):
     with activity_lock(root):
         if game_active():raise ValueError('Close the game first')
-        disk=volume(title,root)
-        if restore is None:
-            if not disk.is_file():raise ValueError('This game drive is already clean')
-            disk.rename(new_backup(title,'reset',root))
-        else:
-            if restore not in backups(title,root):raise ValueError('Backup not found')
-            if disk.exists():copy_atomic(disk,new_backup(title,'restore',root))
-            copy_atomic(restore,disk)
+        save_layout.change(root,title,'C',restore)

@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-from shortcuts import switch
+
 
 KIT = Path('/mnt/mmc/N-Gage-Menu')
 STOCK = Path('/mnt/vendor/bin/muos1.bin')
@@ -20,7 +20,7 @@ FAILED = Path('/tmp/ngage-menu.use-stock')
 STOCK_SHA = '0e8031a91db5cefd163c440d32c3c22f5a5161d0127636f1d8af1f832d8ed958'
 SELECTOR_SHA = 'bf1db31b29195c9dc06aa88bd5a57502dbf985bb07205188ff204eeb4faaacb4'
 ICON_SHA = 'd8758cb9bfeca31ffc9426dc9a9f984f428209ed15ee1581a69123697a7ec919'
-MENU_SHA = '0027bb1a70a9ac5f8a77e926ba130388996ab81b4ac543452ade8a0b2aa1651b'
+MENU_SHA = '05c96cb893068da55a1fd1bdeec2928737edf385c20e53b243d7769c15005762'
 STOCK_REFRESH_SHA = 'a452944ef0135d125f208f36362afe0334c00a9aa85d19f8083e6bc4415f7a05'
 TILE_MODE = b'N-Gage tile enabled\n'
 PORTS_MODE = b'Stock Menu refresh\n'
@@ -60,8 +60,6 @@ def patched_selector(original, files):
 NGAGE_TILE_FILES
     then
         MISCBIN="{KIT}/start.sh"
-    elif [ -d {KIT}/Saved-Ports ] && [ "$(sha256sum {KIT}/shortcuts.py 2>/dev/null | cut -d' ' -f1)" = {files['shortcuts.py']} ]; then
-        /usr/bin/python3 {KIT}/shortcuts.py show
     fi
 '''
     return original.replace(marker, marker + block.encode('ascii'))
@@ -113,9 +111,6 @@ def install_settings(files):
     atomic(SETTINGS, (KIT/'settings.py').read_bytes(), expected=(installed,))
 
 def operation(action):
-    if action in ('stock', 'original'):
-        remove(FLAG)
-        switch(False)
     files = checked_package()
     if action == 'prepare':
         install_settings(files)
@@ -126,6 +121,11 @@ def operation(action):
     patched = patched_selector(original, files)
     hook_hash = sha(patched)
     current = digest(SELECTOR)
+    if action=='state':
+        if (digest(STOCK)!=STOCK_SHA or not Path('/mnt/vendor/muos1.ini').is_file()
+                or current not in (SELECTOR_SHA,hook_hash)):return 'unavailable'
+        if current==hook_hash and digest(FLAG)==sha(TILE_MODE) and digest(ICON)==ICON_SHA and not FAILED.exists():return 'installed'
+        return 'absent'
     if action == 'status':
         if digest(STOCK) != STOCK_SHA:
             return 'The new firmware needs a compatible N-Gage tile.'
@@ -141,10 +141,12 @@ def operation(action):
 
     compatible = (digest(STOCK) == STOCK_SHA and current in (SELECTOR_SHA,hook_hash)
                   and Path('/mnt/vendor/muos1.ini').is_file())
-    if action == 'original' or (action == 'stock' and not compatible):
+    if action in ('original','stock'):
+        if current not in (SELECTOR_SHA,hook_hash): raise ValueError('Unrecognized system menu selector')
         if current == hook_hash:
             info = SELECTOR.stat()
             atomic(SELECTOR, original, expected=(hook_hash,), owner=(info.st_uid, info.st_gid), mode=stat.S_IMODE(info.st_mode))
+        remove(FLAG)
         if digest(ICON) == ICON_SHA:
             remove(ICON)
         return 'Stock Menu selected. Exit Settings to open it.'
@@ -165,19 +167,13 @@ def operation(action):
     atomic(SELECTOR, patched, expected=(SELECTOR_SHA, hook_hash),
            owner=(info.st_uid, info.st_gid), mode=stat.S_IMODE(info.st_mode))
     remove(FAILED)
-    if action == 'stock':
-        if digest(ICON) == ICON_SHA:
-            remove(ICON)
-        atomic(FLAG, PORTS_MODE, expected=(None,sha(PORTS_MODE),sha(TILE_MODE)))
-        return 'Stock Menu selected. Exit Settings to open it.'
-    switch(True)
     atomic(FLAG, TILE_MODE, expected=(None,sha(TILE_MODE),sha(PORTS_MODE)))
     return 'N-Gage Menu enabled. Exit Settings to open it.'
 
 if __name__ == '__main__':
     import fcntl
 
-    if len(sys.argv) != 2 or sys.argv[1] not in ('prepare', 'enable', 'stock', 'status', 'original'):
+    if len(sys.argv) != 2 or sys.argv[1] not in ('prepare', 'enable', 'stock', 'status', 'state', 'original'):
         raise SystemExit('manage.py prepare | enable | stock | status | original')
     try:
         with open('/tmp/ngage-menu.manage.lock', 'a') as lock:
