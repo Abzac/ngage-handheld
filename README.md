@@ -2,7 +2,7 @@
 
 Play first-generation Nokia N-Gage games from the Apps screen on your RG35XXSP. One offline download includes two ready-to-run emulators, a game browser and 28 game folders with covers and controller profiles. Bring your own Nokia firmware and games. A Windows or Linux computer is enough to copy the files.
 
-**[Download the player from Releases](../../releases/latest)** · **[Install on your card](distribution/START%20HERE.md)** · **[Установка по-русски](distribution/INSTALL.ru.md)**
+**[Download the player from Releases](../../releases/latest)** · **[Install on your card](distribution/INSTALL.md)** · **[Установка по-русски](distribution/INSTALL.ru.md)**
 
 | Grid | List and cover |
 | --- | --- |
@@ -19,7 +19,7 @@ The hardware reference is the 640 × 480 RG35XXSP (Allwinner H700) on Stock OS M
 
 ## More about the player
 
-- [Installation, firmware identification and adding games](distribution/START%20HERE.md)
+- [Installation, firmware identification and adding games](distribution/INSTALL.md)
 - [Controls, shared saves and recovery](Handheld.md) · [Русская версия](Handheld.ru.md)
 - [Display frames](distribution/BEZELS.md) and [optional MMC tools](distribution/MMC.md)
 - [Rebuild the distribution or the emulator binaries](distribution/BUILD.md)

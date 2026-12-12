@@ -56,7 +56,7 @@ def build(out):
     payload['library_scan.py']=runtime['library/library_scan.py']
     payload['mkdrive.py']=runtime['library/mkdrive.py']
     # Firmware is supplied separately at the platform root.
-    payload['Games/PUT GAMES HERE.txt']=b'One folder, ZIP or MMC per game. See START HERE.'
+    payload['Games/PUT GAMES HERE.txt']=b'One folder, ZIP or MMC per game. See INSTALL.txt or INSTALL.ru.txt in the player download.'
     files={SETUP+n:b for n,b in payload.items()}
     files['Copy to TF1/N-Gage/PUT SYM.ROM HERE.txt']=b'Put your Nokia sym.rom beside this note.'
     with zipfile.ZipFile(HERE/'inputs/N-Gage-game-folders.zip') as templates:
@@ -69,8 +69,8 @@ def build(out):
     files['Copy to TF1/Roms/APPS/Imgs/N-Gage Menu.png']=runtime['settings/QD-transparent.png']
     files['Optional tools/Make N-Gage cards.html']=read(HERE/'card-tool.html.in').replace(b'__CARD_ENGINE__',read(HERE/'inputs/card-engine.js'))
     files['Optional tools/mkdrive.py']=payload['mkdrive.py']
-    files['START HERE.txt']=read(HERE/'START HERE.md')
-    files['START HERE - RU.txt']=read(HERE/'INSTALL.ru.md')
+    for guide in ('INSTALL', 'INSTALL.ru'):
+        files[guide+'.txt']=read(HERE/(guide+'.md'))
     for n,b in files_from(HERE/'notices').items():files['Source and notices/'+n]=b
     out.mkdir(parents=True,exist_ok=True)
     name='N-Gage-RG35XXSP-offline.zip'
