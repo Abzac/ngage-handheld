@@ -22,15 +22,22 @@ The handheld owner also reported playing through the opening worlds of **SonicN*
 
 ### Gameplay performance
 
-These are distinct updates of the moving part of the picture per real second on the RG35XXSP. NGVM used dynamic MIPS with the default ceiling of 48. Each row compares the same scene and screen region on both cores.
+These are distinct updates of the moving part of the picture per real second on the RG35XXSP. Repeated RetroArch frames do not count. NGVM used dynamic MIPS with the default ceiling of 48.
 
 | Game and measured scene | NGVM | EKA2L1 |
 | --- | ---: | ---: |
-| Ashen, tunnel walls while walking between two landmarks | 9.5 FPS | 14.9 FPS |
+| Ashen, tunnel walls while walking between two landmarks | 9.5 FPS | 15.5 FPS |
 | Asphalt: Urban GT, road during the first 24 seconds of the Miami race | 19.6 FPS | 20.0 FPS |
 | Asphalt: Urban GT, New York jump and side-view camera | 19.5 FPS | 20.4 FPS |
 | Puzzle Bobble VS, aiming line while turning left and right | 9.8 FPS | 15.8 FPS |
-| Rayman 3, playfield while walking at the start of level one | 21.1 FPS | 19.3 FPS |
+| Rayman 3, walking in the opening meadow with a fresh profile | 21.1 FPS | 22.8 FPS |
+| Rayman 3, walking back and forth on the wooden bridge | — | 22.7 FPS |
+
+The EKA2L1 recheck used core `3c919dc1a` with RetroArch and ALSA playback on the SP. We counted changes in each scene's game area as the core sent frames to RetroArch. An independent sample of one line on the display counted 15.4 updates per second in the Ashen tunnel, 19.9 in Miami and 21.1 on the Rayman bridge. A line can stay still while another part of the picture changes.
+
+The three Ashen passes ranged from 15.3 to 15.9 FPS, up from 14.9 FPS across the earlier runs. In Miami the Hummer produced 480 road updates in 24.04 seconds. The median interval was 50 ms in both the current and earlier runs. The 95th percentile was 67 ms in this run and 84 ms in the earlier one.
+
+In the Rayman meadow, three eight-second walks ranged from 22.6 to 23.1 FPS. The earlier series averaged 19.3 FPS in the same area. The median frame interval was about 50 ms in both series, while the 95th percentile fell from 101 to 52 ms. On the bridge, the same walking pattern produced 22.1 to 23.3 FPS. These short runs describe the tested scenes; they do not isolate the effect of any particular upstream change.
 
 Menus can run at a different rate within the same game. In the *Asphalt* showroom the rotating Hummer updated 23.8 times per second on NGVM and 44.1 on EKA2L1. The Miami race stayed close to 20 on both.
 

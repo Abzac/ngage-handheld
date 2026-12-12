@@ -535,7 +535,15 @@ def read_action(model):
                                 wizard.main(action,screen,fd)
                                 if action in ('enable','original'):model.tile_check=checks.submit(tile_state);model.tile_state=None
                                 if action in ('setup','import'):model.refresh()
-                        elif action:return action
+                        elif action:
+                            if action == 'play':
+                                # The stock display can expose an older page when SDL releases
+                                # the screen. Present black on every page before the handoff.
+                                sdl2.SDL_SetRenderDrawColor(screen.renderer, 0, 0, 0, 255)
+                                for _ in range(3):
+                                    sdl2.SDL_RenderClear(screen.renderer)
+                                    sdl2.SDL_RenderPresent(screen.renderer)
+                            return action
                     screen.paint(model.render())
     finally:
         os.close(fd)

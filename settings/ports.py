@@ -7,11 +7,16 @@ from control import ROOT, activity_lock, game_active, options
 
 def selected_card(selection, root=ROOT):
     sys.path.insert(0, str(root/'library'))
-    from library_scan import discover, title
+    from library_scan import applications, discover, title
     library = root.parent/'Roms/N-Gage'
     choice = Path(selection)
     if choice.parent not in (library, Path('.')):
         raise SystemExit('Expected an N-Gage library entry')
+    # Apps and the tile already resolved this particular game folder.
+    # Keep full discovery for MMCs, aliases and case-insensitive lookups.
+    folder = library / choice.name
+    if choice.name and not choice.name.startswith('.') and applications(folder):
+        return folder
     entries = {title(p).casefold(): p for p in discover(library)}
     game = entries.get(choice.name.casefold())
     if game is None and choice.suffix.casefold() == '.mmc':

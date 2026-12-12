@@ -16,7 +16,7 @@ Explore first-generation games through screenshots and control guides, or downlo
 
 We expect any first-generation N-Gage game to run on the RG35XXSP with a complete copy of its game card and the library versions it needs. Copy the card contents into `Roms/N-Gage/<game>/E/` and keep the original layout, including any `System/Libs/` and `System/Programs/` directories and any DLLs beside the game's `.app`. [Games tested on the SP](distribution/COMPATIBILITY.md#games-tested-on-the-rg35xxsp)
 
-Games start with **EKA2L1** by default. In the first tunnel in *Ashen*, EKA2L1 reached **14.9 FPS** compared with **9.5 FPS** on NGVM. **NGVM** can be a good alternative for some games. To see which feels smoother, highlight a game in the library and press **Y** to switch cores. The menu remembers your choice for each game.
+Games start with **EKA2L1** by default. On the RG35XXSP it averaged **15.5 FPS** in the first tunnel in *Ashen* and **22.7 FPS** walking on the wooden bridge in *Rayman 3*. NGVM reached **9.5 FPS** in the same Ashen tunnel and can be a good alternative for some games. Highlight a game and press **Y** to compare the cores. The menu remembers your choice for each game.
 
 On the Allwinner H700, expect roughly **15–20 FPS** during play, with lighter scenes approaching 25 FPS. Every game we've played on the SP so far has felt playable. That pace feels familiar from the original N-Gage, though we haven't measured the same scenes on the phone.
 
