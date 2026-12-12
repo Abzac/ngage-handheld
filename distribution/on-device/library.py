@@ -18,7 +18,7 @@ ROOT = Path('/mnt/mmc/N-Gage')
 LIBRARY = ROOT.parent / 'Roms/N-Gage'
 sys.path[:0]=[str(SETUP/'ui'),str(SETUP),str(ROOT/'settings')]
 from gamefiles import archive_game, backup_game, latest_backup, restore_game, removed_games, restore_archived
-from control import activity_lock, game_active, atomic_write
+from control import activity_lock, game_active, atomic_write, config_value, update_values
 import menu as platform_menu
 from menu import Screen, font, input_device, sdl2
 
@@ -26,6 +26,24 @@ BUTTONS = {304:'A', 305:'B', 306:'Y', 307:'X', 310:'SELECT', 311:'START', 312:'M
 EVENT = struct.Struct('@llHHi')
 NAV = {'left':-1, 'right':1, 'up':-3, 'down':3}
 PREFS = ROOT / 'settings/library.json'
+SETTINGS = ('language','frame','platform','setup','import','tile','trash')
+FRAMES = (None,'Classic','Neutral','QD-Copper','QD-Silver')
+
+def current_frame():
+    state=ROOT/'appearance/session.cfg'
+    if config_value(state,'input_overlay_enable')=='false':
+        return None
+    preset=config_value(state,'input_overlay')
+    return Path(preset).stem if preset else 'QD-Silver'
+
+def apply_frame(frame):
+    values={'input_overlay_enable':'true' if frame else 'false'}
+    if frame:
+        preset=ROOT/'appearance/frames'/(frame+'.cfg')
+        if not preset.is_file() or not preset.with_suffix('.png').is_file():
+            raise FileNotFoundError(preset)
+        values['input_overlay']=str(preset)
+    update_values(ROOT/'appearance/session.cfg',values)
 
 
 sys.path.insert(0,str(ROOT/'library'))
@@ -119,7 +137,7 @@ class Library:
             return
         if self.page=='trash':
             if key in ('B','M'):
-                self.page='settings';self.row=5
+                self.page='settings';self.row=SETTINGS.index('trash')
             elif self.removed and key in ('up','down'):
                 self.row=(self.row+(1 if key=='down' else -1))%len(self.removed)
             elif self.removed and key=='A':
@@ -180,22 +198,34 @@ class Library:
                 self.save()
             if key in ('A','B','M'): self.page='games'
             return
+        if self.page=='frames':
+            if key in ('up','down'):
+                self.row=(self.row+(1 if key=='down' else -1))%len(FRAMES)
+            elif key in ('A','B','M','START'):
+                if key=='A':apply_frame(FRAMES[self.row])
+                self.page='settings';self.row=SETTINGS.index('frame')
+            return
         if self.page=='settings':
             if key in ('B','M','START'): self.page='games'
-            elif key in ('up','down'): self.row=(self.row+(1 if key=='down' else -1))%6
+            elif key in ('up','down'): self.row=(self.row+(1 if key=='down' else -1))%len(SETTINGS)
             elif key=='A':
-                if self.row==0:
+                item=SETTINGS[self.row]
+                if item=='language':
                     self.prefs['language']=self.lang('ru','en')
                     self.save()
-                elif self.row==5:
+                elif item=='frame':
+                    self.selected_frame=current_frame()
+                    self.row=FRAMES.index(self.selected_frame) if self.selected_frame in FRAMES else FRAMES.index('QD-Silver')
+                    self.page='frames'
+                elif item=='trash':
                     self.removed=removed_games(LIBRARY)
                     self.page='trash';self.row=0
-                elif self.row==4:
+                elif item=='tile':
                     if not self.tile_state:return
                     if self.tile_state=='unavailable':
                         self.notice=self.lang('Tile unavailable for this system menu.','Для этой оболочки плитка недоступна.')
                     else:return 'original' if self.tile_state=='installed' else 'enable'
-                else:return ('language','platform','setup','import')[self.row]
+                else:return item
             return
         if key in ('START','M'):
             self.tile_state=self.tile_check.result() if self.tile_check.done() else None
@@ -242,7 +272,26 @@ class Library:
                 label(x+8,y+h//3,game_title(card)[:2].upper(),29,w-12,'#8bd9c2')
         l=self.lang
         label(18,9,'N-Gage Menu',29)
-        if self.page=='games':
+        if self.page=='frames':
+            label(20,65,l('Screen frame','Рамка экрана'),25)
+            for i,frame in enumerate(FRAMES):
+                y=117+i*51
+                box(16,y,244,44,i==self.row)
+                name=(frame or '').replace('-',' ') or l('No frame','Без рамки')
+                label(29,y+7,name,20,180)
+                if frame==self.selected_frame:label(223,y+7,'✓',20,30,'#83e8bc')
+            frame=FRAMES[self.row]
+            x,y,w,h=280,123,340,255
+            draw.rectangle((x,y,x+w-1,y+h-1),fill='#050608')
+            draw.rectangle((x+77,y+17,x+w-78,y+h-18),fill='#24424a')
+            if frame:
+                task=request_cover(ROOT/'appearance/frames'/(frame+'.png'),(w,h))
+                if task and task.done():
+                    preview=task.result()
+                    if preview:image.alpha_composite(preview,(x+(w-preview.width)//2,y+(h-preview.height)//2))
+                elif task:self.pending.append(task)
+            label(18,431,l('↑ ↓  Preview     A  Apply     B  Back','↑ ↓  Просмотр     A  Применить     B  Назад'),18)
+        elif self.page=='games':
             label(460,17,f'{self.index+1 if self.card else 0} / {len(self.games)}',18,150)
             if self.grid:
                 first=self.index//6*6
@@ -311,7 +360,7 @@ class Library:
                    'confirm_restore':l('Restore the latest backup?','Восстановить последнюю копию?')}[self.page]
             label(20,76,title,25)
             if self.page!='settings':label(20,112,game_title(self.card),18)
-            rows={'settings':[l('Language   English','Язык   Русский'),l('N-Gage Settings','Настройки N-Gage'),
+            rows={'settings':[l('Language   English','Язык   Русский'),l('Screen frame','Рамка экрана'),l('N-Gage Settings','Настройки N-Gage'),
                               l('Initial N-Gage setup','Начальная настройка N-Gage'),
                               l('Import games from SD card','Импорт игр с карты'),
                               (l('Remove N-Gage tile','Убрать плитку N-Gage') if getattr(self,'tile_state','')=='installed' else
@@ -322,8 +371,8 @@ class Library:
                   'confirm_restore':[l('Cancel','Отмена'),l('Restore backup','Восстановить копию')],
                   'confirm_backup':[l('Cancel','Отмена'),l('Create backup','Создать копию')]}[self.page]
             for i,name in enumerate(rows):
-                y=125+48*i if self.page=='settings' else 162+52*i
-                box(18,y,600,46,i==self.row)
+                y=115+43*i if self.page=='settings' else 162+52*i
+                box(18,y,600,40 if self.page=='settings' else 46,i==self.row)
                 label(31,y+7,name)
             if self.page=='confirm_game':
                 label(20,328,l('Game files move to Removed. Your saves stay.','Файлы игры перейдут в Removed. Прогресс останется.'),18)

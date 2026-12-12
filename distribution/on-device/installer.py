@@ -309,7 +309,8 @@ def refresh_menu_artwork():
 
     if not (RUNTIME/MARKER).is_file():
         return
-    old_app = 'b8f83b275fdd956b54b56d6494eb94c5544ab0d9df1eb1d96d52fa0093bf200b'
+    old_apps = ('b8f83b275fdd956b54b56d6494eb94c5544ab0d9df1eb1d96d52fa0093bf200b',
+                '76f7bbd0d024ae7d5ca5346c3aad54f59447c087ae1264e0a057c7e7b5bc93cb')
     old_settings = ('b9a34d0010e72f096fb9c05aa1c54971515f48964edfa07b302da08563376137',
                     'ddf6736e1b2f936392d7b810efaa09b160308bdce9397545ce012f0ad36faafb',
                     'f1bf8b7e85d83d2148eaa202046ed2aff6d536942922c339ac334a0e66a88208')
@@ -320,9 +321,9 @@ def refresh_menu_artwork():
     old_route = 'edd98b136e1520cab28880969fe70d92e882f702c165ec47c551df45fb4699c3'
     settings = (HERE/'ui/menu.py').read_bytes()
     app = RUNTIME/'settings/QD-transparent.png'
-    if tile.digest(app) == old_app:
+    if tile.digest(app) in old_apps:
         with verified_zip(HERE/'runtime.zip') as archive:
-            tile.atomic(app, archive.read('settings/QD-transparent.png'), expected=(old_app,),
+            tile.atomic(app, archive.read('settings/QD-transparent.png'), expected=old_apps,
                         mode=stat.S_IMODE(app.stat().st_mode))
     if tile.digest(RUNTIME/'settings/menu.py') in old_settings:
         tile.atomic(RUNTIME/'settings/menu.py', settings, expected=old_settings,
@@ -388,11 +389,14 @@ def refresh_player_defaults():
     import tile_manager as tile
 
     previous = {
-        'appearance/frames/Classic.png': ('d147db1e10417293fd9e45816667d3a5840818b77b4eedfabe12cceb7e625ac1',),
-        'appearance/frames/QD-Copper.png': ('e96b12c7de180a37e30775523515d7bd3cf0d4069dfaa4017c4b880b18931027',),
-        'appearance/frames/QD-Silver.png': ('64c2078eaa71aed6905af63e9c82fd13653756be26fd6f873451f082f7223cc8',),
+        'settings/display_scale.py': ('4efbca33ae251ed5e22a33f1c0fc98b60bef4e2fcfc54508000be1c21c248f2b',),
+        'settings/control.py': ('6176f689ba25aabf8238fe61f2ce0df7708efb0d71ac1df57a95a0c3ee91d5f8',),
+        'appearance/frames/Classic.png': ('d2eb1a94f170b2478ba9114f825059bfa40cab97768b0e15d77e9595877eb835',),
+        'appearance/frames/QD-Copper.png': ('d4f7020436460fe266bef2a57025ffdaa18bb4d1e4d15dfe304e05d44769946f',),
+        'appearance/frames/QD-Silver.png': ('ab93360dc446a927c927bea7d778e8a7f930be426556f38bc36770616ee88e67',),
         'appearance/session.sh': ('493a91d789e630d9fb433fcd5abb09cfa3052b9dc3c0c5a70e169eee14d91a16',
-                                  '28320db76a6c825ca5037e6754e1b91d7a3154a5e65149b27610d2db218f7567'),
+                                  '28320db76a6c825ca5037e6754e1b91d7a3154a5e65149b27610d2db218f7567',
+                                  '8a80b1346c0e0499f89d6caa628fec97155a7b866ff1deb0d144e06e8f3187ad'),
         'appearance/visual.cfg': ('02ee30e330e8e22d01e530b1d3512bb82c59443d574451d320560e6605191e2c',),
         'settings/ports.py': ('8a1d3bc3c45ca4df61e14c33c29427a507a11b64ad74f6c3f0d55d8fc6a35671',),
         'appearance/shaders/N-Gage-Soft.glsl': ('69f423c3deb50faa552cd6833f9924cc8e6167451cc6c96b2bfd5a6e8ec38fc1',),
@@ -404,7 +408,7 @@ def refresh_player_defaults():
         for name in ('settings/gamefiles.py','settings/display_scale.py'):
             with archive.open(name) as src:
                 add_missing(src,RUNTIME/name)
-        for frame in ('QD-Silver','QD-Copper','Classic','Neutral'):
+        for frame in ('QD-Silver','QD-Copper','Classic','Neutral','hd/QD-Silver','hd/QD-Copper','hd/Classic'):
             for suffix in ('.png','.cfg'):
                 name = 'appearance/frames/'+frame+suffix
                 with archive.open(name) as src:

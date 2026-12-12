@@ -1,6 +1,7 @@
 """Fit the original SP frame and the 176 x 208 phone LCD to the active output."""
 import os
 import json
+import hashlib
 from pathlib import Path
 import re
 import struct
@@ -56,6 +57,28 @@ def manual_limit(width, height):
     return min(width * 2 // 176, height * 2 // 208) / 2
 
 
+REFERENCE_ART = {
+    'Classic': 'd147db1e10417293fd9e45816667d3a5840818b77b4eedfabe12cceb7e625ac1',
+    'QD-Copper': 'e96b12c7de180a37e30775523515d7bd3cf0d4069dfaa4017c4b880b18931027',
+    'QD-Silver': '64c2078eaa71aed6905af63e9c82fd13653756be26fd6f873451f082f7223cc8',
+}
+
+def frame_for_viewport(frames, preset, game_width):
+    if preset.stem not in REFERENCE_ART or preset.parent not in (frames, frames/'hd'):
+        return preset
+    regular=frames/preset.name
+    hd=frames/'hd'/preset.name
+    if not regular.is_file():
+        return preset
+    if game_width<=352 or not hd.is_file() or not hd.with_suffix('.png').is_file():
+        return regular
+    # A user can replace the artwork or edit the preset in place.
+    image=regular.with_suffix('.png')
+    if image.is_file() and regular.read_bytes()==hd.read_bytes() and hashlib.sha256(image.read_bytes()).hexdigest()==REFERENCE_ART[preset.stem]:
+        return hd
+    return regular
+
+
 def video_settings(width, height, mode='integer', manual=2):
     # All four frames have a centered 352 x 416 opening in a 640 x 480 drawing.
     if mode == 'integer':
@@ -95,7 +118,10 @@ if __name__ == '__main__':
         prefs = preferences(Path(__file__).with_name('scaling.json'))
         selected = prefs['automatic'] if prefs['selection'] == 'auto' else 'manual'
         mode = os.environ.get('NGAGE_SCALE_MODE', selected)
-        for key, value in video_settings(*display_size(), mode, prefs['manual']).items():
+        options = video_settings(*display_size(), mode, prefs['manual'])
+        if len(sys.argv)==3:
+            options['input_overlay']=frame_for_viewport(Path(sys.argv[1]),Path(sys.argv[2]),options['custom_viewport_width'])
+        for key, value in options.items():
             print(f'{key} = "{value}"')
     except (ImportError, RuntimeError, ValueError) as error:
         sys.exit(str(error))

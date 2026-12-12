@@ -25,9 +25,9 @@ fi
          $1 !~ /^(video_fullscreen_[xy]|video_scale_integer|aspect_ratio_index|input_overlay_scale_landscape)$/ {print}' test.cfg cards-exit.cfg "$ui/visual.cfg"
     printf 'config_save_on_exit = "true"\n'
     [ -s "$overlay" ] || enabled=false
-    printf 'overlay_directory = "%s/frames"\ninput_overlay = "%s"\ninput_overlay_enable = "%s"\n' "$ui" "$overlay" "$enabled"
+    printf 'overlay_directory = "%s/frames"\ninput_overlay_enable = "%s"\n' "$ui" "$enabled"
     printf 'video_shader_dir = "%s/shaders"\nvideo_shader_enable = "%s"\n' "$ui" "$shader"
-    python3 -B "$PWD/settings/display_scale.py"
+    python3 -B "$PWD/settings/display_scale.py" "$ui/frames" "$overlay"
 } >"$state.new"
 mv "$state.new" "$state"
 if [ "$shader" = true ]; then

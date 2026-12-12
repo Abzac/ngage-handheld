@@ -1,8 +1,8 @@
-# N-Gage on the Anbernic RG35XXSP
+# N-Gage for Linux handhelds
 
-Play first-generation Nokia N-Gage games from the Apps screen on your RG35XXSP. One offline download includes two ready-to-run emulators, a game browser and 28 game folders with covers and controller profiles. Bring your own Nokia firmware and games. A Windows or Linux computer is enough to copy the files.
+Play first-generation Nokia N-Gage games from the Apps screen. The offline player targets the Allwinner H700 and adapts the game and bezel to the display. We expect other H700 handhelds with a compatible 64-bit Linux firmware to be the closest match. The download includes two emulators, a game browser and 28 game folders with covers and controller profiles. Bring your own phone firmware and games. A Windows or Linux computer is enough to copy the files.
 
-The RG35XXSP (640 × 480) is the only handheld we've tested. This branch also sizes the game and its frame for other displays, so it may work on other Linux handhelds with a compatible runtime. We’ve checked those layouts on a PC. Release 0.1.4 still uses the SP layout. [Other screens and handhelds](distribution/COMPATIBILITY.md#other-screens-and-handhelds)
+The **Anbernic RG35XXSP (640 × 480)** is the only handheld we've tested. Other display sizes have been checked on a PC. Release 0.1.4 uses the SP layout. [Display compatibility](distribution/COMPATIBILITY.md#other-screens-and-handhelds) · [Build for another Linux handheld](distribution/BUILD.md#port-to-another-linux-handheld)
 
 **[Download the offline player (.zip)](https://github.com/Abzac/ngage-handheld/releases/latest/download/N-Gage-RG35XXSP-offline.zip)** · [All releases](https://github.com/Abzac/ngage-handheld/releases) · [Install on your card](distribution/INSTALL.md) · [Установка по-русски](distribution/INSTALL.ru.md)
 
@@ -22,7 +22,7 @@ On the Allwinner H700, expect roughly **15–20 FPS** during play, with lighter 
 
 In *Asphalt: Urban GT*, both cores averaged about **20 FPS** during the first 24 seconds of the Miami race. [Scene-by-scene measurements](distribution/COMPATIBILITY.md#gameplay-performance)
 
-The original game image is **176 × 208**. On the SP it fills **352 × 416** at 2×. Other displays can use a larger integer scale or show the complete phone frame. [Screen sizes and example layouts](distribution/COMPATIBILITY.md#other-screens-and-handhelds)
+The original game image is **176 × 208**. On the SP it fills **352 × 416** at 2× with the original 640 × 480 bezel. Across screen resolutions, **Pixel Perfect** uses integer scaling. **Fit Frame** allows fractional scaling to keep the entire bezel visible, and **Manual** offers half steps. Both cores preserve the game's proportions. [Screen sizes and example layouts](distribution/COMPATIBILITY.md#other-screens-and-handhelds)
 
 | Rayman 3 · the bridge | Asphalt: Urban GT · Miami at 126 km/h |
 | --- | --- |
@@ -46,7 +46,7 @@ Highlight a game and press **A** to play. **Y** selects its core, **Select** swi
 **Screen scaling** applies to both cores the next time you launch a game. Choose **Automatic → Pixel Perfect** for the largest whole-pixel game image that fits, or **Automatic → Fit Frame** to see the entire handset frame. Choose **Manual** and press **Left / Right** on **Magnification** for 1×, 1.5×, 2× and further half steps that fit your screen. The panel shows the resulting game dimensions.
 
 - **Back up or restore progress.** Open **Game saves**, choose a title and select **Back up saves** or **Restore a backup**. A dated backup includes the phone save shared by both cores. Restoring it also backs up the current progress. **X** in the library offers a shortcut to the same backups.
-- **Change the frame.** During a game, press **M** to open RetroArch. From its main menu, open **Settings → On-Screen Display → On-Screen Overlay → Overlay Preset**. In `N-Gage/appearance/frames/`, choose **QD-Silver.cfg** (the default), **Classic.cfg**, **QD-Copper.cfg**, or **Neutral.cfg**. Turn off **Display Overlay** to hide the frame. Exit the game normally to remember the selection.
+- **Change the frame.** From the library, open **Start → Screen frame**, just below **Language**. Preview QD Silver (the default), QD Copper, Classic, Neutral or No frame. Press **A** to apply or **B** to keep your current frame. The selection applies to both cores and is also visible in RetroArch's On-Screen Overlay settings.
 - **Adjust smoothing.** In **N-Gage Settings**, highlight **Edge softness** and press **Left / Right** to change it in 5% steps. The setting is shared by both cores. **0%** gives the sharpest pixels, **100%** the softest edges, and **85%** is the default.
 - **Preview smoothing during play.** Press **M → Quick Menu → Shaders → Shader Parameters → Edge Softness (%)**. To keep the value, use **Shaders → Save Preset → Save Core Preset** before closing the game.
 
@@ -81,6 +81,10 @@ Keep one entry for each of the 14 controls, including `Select lsoft` and `Start 
 The hardware reference is the 640 × 480 RG35XXSP (Allwinner H700) on Stock OS MOD 4.0.4. The **Apps** route uses the firmware's RetroArch and Python. The factory 64 GB V1.1.5 image contains the required Apps script support, Python modules and RetroArch binary. Both cores loaded and EKA2L1 initialized the supplied phone ROM with those factory libraries under QEMU. An end-to-end game run on clean factory hardware is still outstanding. The optional **RetroArch → N-Gage** tile requires a matching modified shell. PortMaster, SSH and a compiler are unnecessary for players. [Firmware compatibility and offline evidence](distribution/COMPATIBILITY.md#firmware-compatibility)
 
 ## More about the player
+
+On the supported **RG35XXSP Stock OS MOD 4.0.4 / MU1** shell, you can also open games from **RetroArch → N-Gage**. Open **Start** in N-Gage Menu to install or remove the tile. The installer checks the shell and selector binaries before enabling it.
+
+<img src="docs/images/platform-tile.png" width="320" alt="The N-Gage platform tile beside the other systems and Ports in the Anbernic menu">
 
 - [Installation, firmware identification and adding games](distribution/INSTALL.md)
 - [Controls, shared saves and recovery](Handheld.md) · [Русская версия](Handheld.ru.md)

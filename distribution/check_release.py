@@ -104,17 +104,28 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
         for member in ('test.cfg','cards-exit.cfg','appearance/session.sh','settings/display_scale.py',
                        'appearance/visual.cfg','appearance/frames/QD-Silver.cfg'):
             runtime.extract(member,display_runtime)
+        for member in ('appearance/frames/QD-Silver.png','appearance/frames/hd/QD-Silver.png','appearance/frames/hd/QD-Silver.cfg'):
+            runtime.extract(member,display_runtime)
         check_display(display_runtime)
+        import runpy
+        choose=runpy.run_path(str(display_runtime/'settings/display_scale.py'))['frame_for_viewport']
+        frames=display_runtime/'appearance/frames'
+        regular=frames/'QD-Silver.cfg'
+        hd=frames/'hd/QD-Silver.cfg'
+        assert choose(frames,regular,352)==regular and choose(frames,regular,528)==hd
+        assert choose(frames,hd,176)==regular
+        regular.with_suffix('.png').write_bytes(b'owner artwork')
+        assert choose(frames,regular,528)==regular
         assert runtime.read('library/library_scan.py')==(setup/'library_scan.py').read_bytes()
         for module in ('library_volume.py','mkdrive.py'):
             runtime.extract('library/'+module,work)
         assert 'settings/N-Gage-Settings.sh' not in runtime.namelist()
-        for frame in ('QD-Silver','QD-Copper','Classic','Neutral'):
+        for frame in ('QD-Silver','QD-Copper','Classic','Neutral','hd/QD-Silver','hd/QD-Copper','hd/Classic'):
             prefix = 'appearance/frames/'+frame
-            assert f'overlay0_overlay = "{frame}.png"'.encode() in runtime.read(prefix+'.cfg')
+            assert f'overlay0_overlay = "{Path(frame).name}.png"'.encode() in runtime.read(prefix+'.cfg')
             png = runtime.read(prefix+'.png')
             dimensions=tuple(int.from_bytes(png[i:i+4],'big') for i in (16,20))
-            assert png.startswith(b'\x89PNG\r\n\x1a\n') and dimensions==((640,480) if frame=='Neutral' else (1440,1080))
+            assert png.startswith(b'\x89PNG\r\n\x1a\n') and dimensions==((1440,1080) if frame.startswith('hd/') else (640,480))
         assert b'overlay="$ui/frames/QD-Silver.cfg"' in runtime.read('appearance/session.sh')
         assert b'Abdess/retrobios/blob/main/bios/Nokia/N-Gage/SYM.ROM' in (setup.parent/'PUT SYM.ROM HERE.txt').read_bytes()
         for suffix in ('glsl', 'glslp'):

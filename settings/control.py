@@ -67,19 +67,12 @@ def config_value(path,key):
     return None
 
 def update_value(path,key,value,initial=''):
+    update_values(path,{key:value},initial)
+
+def update_values(path,values,initial=''):
     text = path.read_text() if path.exists() else initial
-    lines = text.splitlines()
-    entry = f'{key} = "{value}"'
-    found = False
-    result = []
-    for line in lines:
-        name,sep,_ = line.partition('=')
-        if sep and name.strip()==key:
-            if not found: result.append(entry)
-            found = True
-        else:
-            result.append(line)
-    if not found: result.append(entry)
+    result=[line for line in text.splitlines() if line.partition('=')[0].strip() not in values]
+    result.extend(f'{name} = "{value}"' for name,value in values.items())
     atomic_write(path,'\n'.join(result)+'\n')
 
 def presets(root):
