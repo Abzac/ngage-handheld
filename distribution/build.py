@@ -65,7 +65,7 @@ def build(out, cores=None):
     bundles={'runtime.zip':zip_bytes({**runtime,**binaries},binaries),'menu.zip':zip_bytes(menu),'profiles.zip':zip_bytes(profiles)}
     payload=dict(bundles)
     payload['checksums.json']=json.dumps({n:hashlib.sha256(b).hexdigest() for n,b in bundles.items()},sort_keys=True).encode()
-    for name in ('installer.py','wizard.py','seed.py','library.py','gamefiles.py'):
+    for name in ('installer.py','wizard.py','seed.py','library.py','gamefiles.py','loading-mark.png'):
         payload[name]=read(HERE/'on-device'/name)
     payload['tile_manager.py']=menu['manage.py']
     for name in ('menu','control','save_layout','display_scale'):

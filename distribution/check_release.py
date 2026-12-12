@@ -18,6 +18,7 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
     assert all(not n.lower().endswith(('.mmc','.rom','.sav')) for n in release.namelist())
     release.extractall(work)
     setup=work/'Copy to TF1/N-Gage/Setup'
+    assert (setup/'loading-mark.png').read_bytes() == (Path(__file__).parent/'on-device/loading-mark.png').read_bytes()
     assert b'/mnt/mmc/N-Gage/Setup' in (work/'Copy to TF1/Roms/APPS/N-Gage Menu.sh').read_bytes()
     assert b'\r' not in (work/'Copy to TF1/Roms/APPS/N-Gage Menu.sh').read_bytes()
     import runpy

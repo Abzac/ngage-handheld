@@ -1,6 +1,5 @@
 """Offline TF-1 game library for the RG35XXSP Apps menu."""
 import json
-import math
 import os
 from pathlib import Path
 import select
@@ -509,16 +508,27 @@ def advanced(screen,fd):
 def loading_screen(message):
     # Screen scales this logical canvas to the display with its aspect ratio intact.
     image = Image.new('RGBA', (640, 480), 'black')
-    draw = ImageDraw.Draw(image)
     cx, cy = image.width // 2, image.height // 2
-    for i in range(10):
-        angle = math.radians(-90 + 36 * i)
-        x = cx + round(26 * math.cos(angle))
-        y = cy - 25 + round(26 * math.sin(angle))
-        color = (32 + 11 * i, 57 + 16 * i, 52 + 15 * i)
-        draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill=color)
-    draw.text((cx, cy + 40), message, font=font(32), fill='white', stroke_width=1, anchor='mm')
-    draw.text((cx, image.height - 32), 'N-Gage', font=font(19), fill='#9cc6bc', anchor='mm')
+    ring = Image.new('RGB', (416, 416), 'black')
+    border = ImageDraw.Draw(ring)
+    border.ellipse((2, 2, 413, 413), outline='#45484a', width=4)
+    border.arc((2, 2, 413, 413), 246, 294, fill='#db5855', width=5)
+    image.paste(ring.resize((208, 208), getattr(Image, 'Resampling', Image).LANCZOS),
+                (cx - 104, cy - 104))
+
+    draw = ImageDraw.Draw(image)
+    face = font(24)
+    left, top, right, bottom = draw.textbbox((0, 0), message, font=face)
+    text_height = bottom - top
+    try:
+        with Image.open(SETUP/'loading-mark.png') as mark:
+            gap = 17
+            group_top = cy - (mark.height + gap + text_height) // 2
+            image.paste(mark, (cx - mark.width // 2, group_top), mark)
+            text_top = group_top + mark.height + gap
+    except OSError:
+        text_top = cy - text_height // 2
+    draw.text((cx - (left + right) // 2, text_top - top), message, font=face, fill='#e9e9e8')
     return image
 
 
