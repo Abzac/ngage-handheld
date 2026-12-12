@@ -8,14 +8,52 @@ Play first-generation Nokia N-Gage games from the Apps screen on your RG35XXSP. 
 | --- | --- |
 | ![Games in the N-Gage Menu grid on RG35XXSP](docs/images/library-grid.png) | ![N-Gage Menu list with the selected game's cover](docs/images/library-list.png) |
 
+## Game compatibility and performance
+
+We expect any first-generation N-Gage game to run on the RG35XXSP with a complete copy of its game card and the library versions it needs. Copy the card contents into `Roms/N-Gage/<game>/E/` and keep the original layout, including any `System/Libs/` and `System/Programs/` directories and any DLLs beside the game's `.app`. [Games tested on the SP](distribution/COMPATIBILITY.md#games-tested-on-the-rg35xxsp)
+
+Games start with **NGVM** by default. **EKA2L1 often delivers higher frame rates in our SP tests** and is worth trying first for demanding 3D games. In the first tunnel in *Ashen*, EKA2L1 reached **14.9 FPS** compared with **9.5 FPS** on NGVM, a 56% gain. To switch, highlight the game in N-Gage Menu and press **Y**. The menu remembers your choice for that title.
+
+On the Allwinner H700, expect roughly **15–20 FPS** during play, with lighter scenes approaching 25 FPS. Every game we've played on the SP so far has felt playable. That pace feels familiar from the original N-Gage, though we haven't measured the same scenes on the phone.
+
+In *Asphalt: Urban GT*, both cores averaged about **20 FPS** during the first 24 seconds of the Miami race. [Scene-by-scene measurements](distribution/COMPATIBILITY.md#gameplay-performance)
+
+## Quick start
+
 1. Extract **N-Gage-RG35XXSP-offline.zip**. Copy the contents of **Copy to TF1** to the card partition that already contains **Roms**. Place your **sym.rom** in **N-Gage/**. Put each game's card files in `Roms/N-Gage/<game>/E/`. For example, Rayman should have `Roms/N-Gage/Rayman 3/E/System/Apps/RAYMAN3/RAYMAN3.APP`.
-2. On the console open **Applications → Apps → TF-1 → N-Gage Menu**, press **A** at **Initial N-Gage setup**, return to the library and press **A** on a game. **Y** chooses a core per game. **M + Start** shows its controls.
+2. On the console open **Applications → Apps → TF-1 → N-Gage Menu**, press **A** at **Initial N-Gage setup**, return to the library and press **A** on a game.
 
 After playing, back up `saves_RA/Roms/N-Gage/<game>/C/` for the shared phone save. For a full transfer copy both `saves_RA/Roms/N-Gage/` and `Roms/N-Gage/`. Keep the game folder names. See the [backup and controls guide](Handheld.md).
 
+## Controller mappings
+
+The player includes **28 game-specific profiles**. During play, press **M (Menu) + Start** to pause and see each SP button, its Nokia key and its action in the current game. Use **Left / Right** to turn pages and **B** to resume. A game without a profile uses the default keypad below on either core.
+
+| SP control | Nokia key |
+| --- | --- |
+| D-pad | Phone D-pad |
+| A / B | 5 / 7 |
+| X / Y | OK (center) / 9 |
+| L1 / R1 | 1 / 3 |
+| Tap L2 / R2 | `*` / `#` |
+| Hold R2 + D-pad ↑ / ↓ / ← / → | 2 / 8 / 4 / 6 |
+| L2 + R2 | 0 |
+| Select / Start | Left / right soft key shown at the bottom of the phone screen |
+
+To customize a folder game, edit `Roms/N-Gage/<game>/controls.keys` beside its `E/` folder. For an MMC, place `<game>.mmc.keys` beside `<game>.mmc`. Both formats also look for `Roms/N-Gage/Keys/<game>.keys` if there is no profile beside the game. Both cores read the file on the next launch.
+
+To make your own, copy a complete profile from another game. Each line contains the SP button, the Nokia key and the action text shown in the guide, separated by whitespace. These two lines come from the *Rayman 3* profile.
+
+```text
+A 5 Jump / press again for helicopter
+B 7 Throw or charge fist
+```
+
+Keep one entry for each of the 14 controls, including `Select lsoft` and `Start rsoft`. Use `x` for Nokia OK, `star` for `*` and `hash` for `#`. For combinations, assign a shoulder button to `layer` and add a line for each combination, as in Ashen's `L2 layer Look and extras` and `L2+A 0 Objectives`. Save as plain UTF-8 without a BOM.
+
 ## Which system works?
 
-The hardware reference is the 640 × 480 RG35XXSP (Allwinner H700) on Stock OS MOD 4.0.4. The **Apps** route uses the firmware's RetroArch and Python. The factory 64 GB V1.1.5 image contains the required Apps script support, Python modules and RetroArch binary. Both cores loaded and EKA2L1 initialized the supplied phone ROM with those factory libraries under QEMU. An end-to-end game run on clean factory hardware is still outstanding. The optional **RetroArch → N-Gage** tile requires a matching modified shell. PortMaster, SSH and a compiler are unnecessary for players. [Firmware compatibility and offline evidence](distribution/COMPATIBILITY.md)
+The hardware reference is the 640 × 480 RG35XXSP (Allwinner H700) on Stock OS MOD 4.0.4. The **Apps** route uses the firmware's RetroArch and Python. The factory 64 GB V1.1.5 image contains the required Apps script support, Python modules and RetroArch binary. Both cores loaded and EKA2L1 initialized the supplied phone ROM with those factory libraries under QEMU. An end-to-end game run on clean factory hardware is still outstanding. The optional **RetroArch → N-Gage** tile requires a matching modified shell. PortMaster, SSH and a compiler are unnecessary for players. [Firmware compatibility and offline evidence](distribution/COMPATIBILITY.md#firmware-compatibility)
 
 ## More about the player
 

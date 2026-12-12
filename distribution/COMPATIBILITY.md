@@ -1,4 +1,40 @@
-# RG35XXSP firmware compatibility
+# Game and firmware compatibility on the RG35XXSP
+
+## Games tested on the RG35XXSP
+
+The following checks reached gameplay on the Allwinner H700 handheld running Stock OS MOD 4.0.4. Each entry describes the part of the game we verified. The release includes controller profiles for 28 titles, including some with no recorded gameplay check yet.
+
+| Game | Gameplay verified |
+| --- | --- |
+| Ashen | Walked and fired in Seven River City. Compared both cores in the first tunnel. |
+| Asphalt: Urban GT | Drove the Miami race and the New York jump on both cores. |
+| Asphalt: Urban GT 2 | Drove in San Francisco and used nitro with R1. |
+| Pandemonium! | Played the platforming sections. Some sections slowed down. |
+| Pathway to Glory: Ikusa Islands | Entered the first mission and moved the selection around the battlefield on NGVM. |
+| Puzzle Bobble VS | Aimed and fired in the first round. Compared aiming on both cores. |
+| Rayman 3 | Walked through the opening of the first level on both cores. Both also loaded the same saved slot with 96 lums and 6 cages. |
+| Snakes | Played the first level. |
+| The Sims Bustin' Out | Created a character, reached the farm and spoke to Uncle Hayseed. |
+| Tom Clancy's Splinter Cell: Chaos Theory | Used goggles and inventory and interacted with the training door. |
+| Tony Hawk's Pro Skater | Landed a switch kickflip. |
+
+The handheld owner also reported playing through the opening worlds of **SonicN** and playing **Super Monkey Ball**. We have no paired frame-rate measurements for those sessions.
+
+### Gameplay performance
+
+These are distinct updates of the moving part of the picture per real second on the RG35XXSP. NGVM used dynamic MIPS with the default ceiling of 48. Each row compares the same scene and screen region on both cores.
+
+| Game and measured scene | NGVM | EKA2L1 |
+| --- | ---: | ---: |
+| Ashen, tunnel walls while walking between two landmarks | 9.5 FPS | 14.9 FPS |
+| Asphalt: Urban GT, road during the first 24 seconds of the Miami race | 19.6 FPS | 20.0 FPS |
+| Asphalt: Urban GT, New York jump and side-view camera | 19.5 FPS | 20.4 FPS |
+| Puzzle Bobble VS, aiming line while turning left and right | 9.8 FPS | 15.8 FPS |
+| Rayman 3, playfield while walking at the start of level one | 21.1 FPS | 19.3 FPS |
+
+Menus can run at a different rate within the same game. In the *Asphalt* showroom the rotating Hummer updated 23.8 times per second on NGVM and 44.1 on EKA2L1. The Miami race stayed close to 20 on both.
+
+## Firmware compatibility
 
 | System | Apps → N-Gage Menu | Optional RetroArch platform tile |
 | --- | --- | --- |
