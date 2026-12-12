@@ -9,7 +9,7 @@ import zipfile
 
 HERE=Path(__file__).resolve().parent
 PROJECT=HERE.parent
-SETUP='Copy to TF1/N-Gage Setup/'
+SETUP='Copy to TF1/N-Gage/Setup/'
 
 def read(path):
     data=path.read_bytes()
@@ -55,9 +55,10 @@ def build(out):
         payload['ui/'+name+'.py']=runtime['settings/'+name+'.py']
     payload['library_scan.py']=runtime['library/library_scan.py']
     payload['mkdrive.py']=runtime['library/mkdrive.py']
-    payload['System/PUT SYM.ROM HERE.txt']=b'Place your own sym.rom in this folder.'
+    # Firmware is supplied separately at the platform root.
     payload['Games/PUT GAMES HERE.txt']=b'One folder, ZIP or MMC per game. See START HERE.'
     files={SETUP+n:b for n,b in payload.items()}
+    files['Copy to TF1/N-Gage/PUT SYM.ROM HERE.txt']=b'Put your Nokia sym.rom beside this note.'
     with zipfile.ZipFile(HERE/'inputs/N-Gage-game-folders.zip') as templates:
         for name in templates.namelist():
             files['Copy to TF1/'+name]=templates.read(name)

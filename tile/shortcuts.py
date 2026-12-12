@@ -10,10 +10,10 @@ import tempfile
 
 SD = Path('/mnt/mmc')
 LIBRARY = SD/'Roms/N-Gage'
-SHELF = SD/'N-Gage-PoC/card-shelf'
-PLAY = SD/'N-Gage-PoC/Play-Card.sh'
+SHELF = SD/'N-Gage/card-shelf'
+PLAY = SD/'N-Gage/Play-Card.sh'
 PORTS = SD/'Roms/PORTS'
-SAVED = SD/'N-Gage-Menu/Saved-Ports'
+SAVED = SD/'N-Gage/Menu/Saved-Ports'
 PREFIX = 'N-Gage - '
 
 

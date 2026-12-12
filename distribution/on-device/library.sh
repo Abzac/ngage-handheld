@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 card=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-setup="$card/N-Gage Setup"
-[ -f "$setup/wizard.py" ] || setup="/mnt/mmc/N-Gage Setup"
+setup="$card/N-Gage/Setup"
+[ -f "$setup/wizard.py" ] || setup="/mnt/mmc/N-Gage/Setup"
 export NGAGE_SETUP_DIR="$setup"
-runtime=/mnt/mmc/N-Gage-PoC
+runtime=/mnt/mmc/N-Gage
 export NGAGE_APP_NAME="N-Gage Menu"
 cd "$setup"
 if [ ! -f "$runtime/.ngvm-test" ] || [ ! -f "$setup/.setup-prompt-seen" ]; then

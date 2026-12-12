@@ -21,8 +21,8 @@ BLUE='#70ceff'
 LINE='#263849'
 FOCUS='#16364c'
 FONT='/mnt/vendor/bin/default.ttf'
-WIZARD=Path(os.environ.get('NGAGE_SETUP_DIR','/mnt/mmc/N-Gage Setup'))/'wizard.py'
-TILE_CONTROL=Path('/mnt/mmc/N-Gage-Menu/manage.py')
+WIZARD=Path(os.environ.get('NGAGE_SETUP_DIR','/mnt/mmc/N-Gage/Setup'))/'wizard.py'
+TILE_CONTROL=Path('/mnt/mmc/N-Gage/Menu/manage.py')
 RUSSIAN = os.environ.get('NGAGE_LANGUAGE', 'en').strip().lower().replace('-', '_').split('_')[0] == 'ru'
 ENGLISH={
     'Установить / добавить игры':'Install / Add games', 'Запустить игру':'Play a game',
@@ -82,7 +82,7 @@ ENGLISH={
     'Запущена штатная оболочка после ошибки.':'Stock Menu was selected after a launch error.',
     'Не удалось прочитать настройки оболочки.':'Unable to read menu settings.',
     'На карте отсутствует установленный эмулятор N-Gage.':'The N-Gage emulator is missing from the card.',
-    'Файлы комплекта повреждены. Восстанови N-Gage-Menu из архива.':'Restore the N-Gage-Menu folder from the recovery archive.',
+    'Файлы комплекта повреждены. Восстанови N-Gage/Menu из архива.':'Restore the N-Gage/Menu folder from the recovery archive.',
     'Это комплект для другой версии оболочки.':'This package is for a different menu version.',
     'У системной темы уже есть своя иконка ngage.png.':'The system theme already has its own ngage.png icon.',
     'Недопустимая настройка': 'Invalid setting',

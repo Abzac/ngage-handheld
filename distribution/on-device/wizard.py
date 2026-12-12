@@ -50,7 +50,7 @@ def main(action=None,screen=None,fd=None):
             sdl2.SDL_PumpEvents()
 
     back=t('A / B  Back','A / B  Назад')
-    source=t('On the card: N-Gage Setup/Games','На карте: N-Gage Setup/Games')
+    source=t('On the card: N-Gage/Setup/Games','На карте: N-Gage/Setup/Games')
     def import_screen():
         draw(t('Import games from SD card','Импорт игр с карты'),
              source+'\n'+t('Put a folder with E/System/Apps, a card ZIP or an MMC there for each game. New games appear in Roms/N-Gage.',
@@ -61,7 +61,7 @@ def main(action=None,screen=None,fd=None):
         body=t(f'Found {found}. Added {added}. Already present or archived: {kept}.',
                f'Найдено: {found}. Добавлено: {added}. Уже есть или в корзине: {kept}.')
         if not added:body+='\n'+t('To add another game, copy it here and run Import games again:','Для добавления скопируйте игру сюда и повторите импорт:')+'\n'+source
-        if errors:body+='\n'+t(f'Skipped with errors: {errors}. See N-Gage Setup/import-errors.txt',f'Ошибок: {errors}. См. N-Gage Setup/import-errors.txt')
+        if errors:body+='\n'+t(f'Skipped with errors: {errors}. See N-Gage/Setup/import-errors.txt',f'Ошибок: {errors}. См. N-Gage/Setup/import-errors.txt')
         draw(t('Import results','Результат импорта'),body,back);button()
     try:
         if action=='import':return import_screen()
@@ -81,7 +81,7 @@ def main(action=None,screen=None,fd=None):
             draw(title,t('Done. Exit Apps to see the change.','Готово. Выйдите из Apps, чтобы увидеть изменение.'),back);button();return
         draw(t('Initial N-Gage setup','Начальная настройка N-Gage'),
              t('Set up the two emulators and the game library. Existing cores, games and saves are kept. Both emulators need Nokia phone firmware. On a new card put sym.rom here:',
-               'Подготовить два эмулятора и библиотеку игр. Установленные ядра, игры и сохранения останутся. Для запуска ОС телефона нужна прошивка sym.rom. На новой карте положите её сюда:')+'\nN-Gage Setup/System/sym.rom',
+               'Подготовить два эмулятора и библиотеку игр. Установленные ядра, игры и сохранения останутся. Для запуска ОС телефона нужна прошивка sym.rom. На новой карте положите её сюда:')+'\nN-Gage/sym.rom',
              t('A  Run setup      B  Later','A  Настроить      B  Позже'))
         if button()!=304:
             if action=='first' and (RUNTIME/'.ngvm-test').is_file():(here/'.setup-prompt-seen').touch()

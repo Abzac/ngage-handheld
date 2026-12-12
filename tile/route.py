@@ -6,7 +6,7 @@ import stat
 import tempfile
 
 LIBRARY = Path('/mnt/mmc/Roms/N-Gage')
-LAUNCHER = '/mnt/mmc/N-Gage-PoC/settings/ports.py'
+LAUNCHER = '/mnt/mmc/N-Gage/settings/ports.py'
 VENDOR = '/mnt/mod/ctrl/RA_launch.sh'
 
 def selected_engine(card, choices):

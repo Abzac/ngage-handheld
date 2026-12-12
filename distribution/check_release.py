@@ -9,13 +9,15 @@ import tempfile
 import zipfile
 
 archive=Path(sys.argv[1])
+from check_paths import check
+check(archive.name,archive.read_bytes())
 with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
     work=Path(work)
     assert release.testzip() is None
     assert all(not n.lower().endswith(('.mmc','.rom','.sav')) for n in release.namelist())
     release.extractall(work)
-    setup=work/'Copy to TF1/N-Gage Setup'
-    assert b'/mnt/mmc/N-Gage Setup' in (work/'Copy to TF1/Roms/APPS/N-Gage Menu.sh').read_bytes()
+    setup=work/'Copy to TF1/N-Gage/Setup'
+    assert b'/mnt/mmc/N-Gage/Setup' in (work/'Copy to TF1/Roms/APPS/N-Gage Menu.sh').read_bytes()
     assert b'\r' not in (work/'Copy to TF1/Roms/APPS/N-Gage Menu.sh').read_bytes()
     apps=work/'Copy to TF1/Roms/APPS'
     assert [app.name for app in apps.glob('*.sh')]==['N-Gage Menu.sh']

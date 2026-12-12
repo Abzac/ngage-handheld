@@ -14,7 +14,7 @@ from functools import lru_cache
 from PIL import Image, ImageDraw
 
 SETUP = Path(__file__).resolve().parent
-ROOT = Path('/mnt/mmc/N-Gage-PoC')
+ROOT = Path('/mnt/mmc/N-Gage')
 LIBRARY = ROOT.parent / 'Roms/N-Gage'
 sys.path.insert(0, str(ROOT / 'settings'))
 from gamefiles import archive_game, backup_game, latest_backup, restore_game, removed_games, restore_archived
@@ -67,7 +67,7 @@ def request_cover(path,size):
     return cover_task(path,size,info.st_mtime_ns,info.st_size)
 
 def tile_state():
-    manager=ROOT.parent/'N-Gage-Menu/manage.py'
+    manager=ROOT/'Menu/manage.py'
     if manager.is_file():
         result=subprocess.run([sys.executable,'-B',str(manager),'state'],capture_output=True,text=True)
         if result.returncode==0 and result.stdout.strip() in ('installed','absent'):return result.stdout.strip()
@@ -501,8 +501,8 @@ def main():
         result=subprocess.run([sys.executable,'-B',*args],env=env)
         model.refresh()
         if result.returncode:
-            model.notice=model.lang('Launch failed. See the logs in N-Gage-PoC/logs.',
-                                    'Ошибка запуска. Журнал в N-Gage-PoC/logs.')
+            model.notice=model.lang('Launch failed. See the logs in N-Gage/logs.',
+                                    'Ошибка запуска. Журнал в N-Gage/logs.')
 
 
 if __name__=='__main__':main()

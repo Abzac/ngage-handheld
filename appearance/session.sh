@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build a fresh isolated RetroArch configuration from the latest private display choice.
 set -eu
-cd /mnt/mmc/N-Gage-PoC
+cd /mnt/mmc/N-Gage
 test -f .ngvm-test
 ui="$PWD/appearance"
 state="$ui/session.cfg"

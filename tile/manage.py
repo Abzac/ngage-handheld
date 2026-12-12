@@ -10,18 +10,18 @@ import tempfile
 
 
 
-KIT = Path('/mnt/mmc/N-Gage-Menu')
+KIT = Path('/mnt/mmc/N-Gage/Menu')
 STOCK = Path('/mnt/vendor/bin/muos1.bin')
 SELECTOR = Path('/mnt/vendor/ctrl/dmenu_ln')
 ICON = Path('/mnt/vendor/res1/retro/lcd/ngage.png')
-SETTINGS = Path('/mnt/mmc/N-Gage-PoC/settings/menu.py')
+SETTINGS = Path('/mnt/mmc/N-Gage/settings/menu.py')
 FLAG = KIT / 'enabled.flag'
 FAILED = Path('/tmp/ngage-menu.use-stock')
 STOCK_SHA = '0e8031a91db5cefd163c440d32c3c22f5a5161d0127636f1d8af1f832d8ed958'
 SELECTOR_SHA = 'bf1db31b29195c9dc06aa88bd5a57502dbf985bb07205188ff204eeb4faaacb4'
 ICON_SHA = 'd8758cb9bfeca31ffc9426dc9a9f984f428209ed15ee1581a69123697a7ec919'
-MENU_SHA = '05c96cb893068da55a1fd1bdeec2928737edf385c20e53b243d7769c15005762'
-STOCK_REFRESH_SHA = 'a452944ef0135d125f208f36362afe0334c00a9aa85d19f8083e6bc4415f7a05'
+MENU_SHA = 'afc75d12be93d4ec96de795462cc9ebc744577aacea8f0b0cc8c268fe436ea3a'
+STOCK_REFRESH_SHA = 'd85e8ddaf7222c613bf042cf16615136eb665fd2a6cf9fa15477518f49bbe39f'
 TILE_MODE = b'N-Gage tile enabled\n'
 PORTS_MODE = b'Stock Menu refresh\n'
 PREVIOUS_SETTINGS = '114a00bd0c79d9365f9843f500606a1686e3e389600d6c2ca90525191abe934e'
@@ -37,7 +37,7 @@ def checked_package():
     files = json.loads((KIT/'files.json').read_text())
     expected = {'menu.bin', 'stock-menu.bin', 'dmenu_ln.stock', 'ngage.png', 'start.sh', 'route.py', 'shortcuts.py', 'settings.py', 'manage.py'}
     if set(files) != expected or any(digest(KIT/name) != files[name] for name in expected):
-        raise ValueError('Restore the N-Gage-Menu folder from the recovery archive.')
+        raise ValueError('Restore the N-Gage/Menu folder from the recovery archive.')
     if (files['dmenu_ln.stock'], files['menu.bin'], files['stock-menu.bin'], files['ngage.png']) != (SELECTOR_SHA, MENU_SHA, STOCK_REFRESH_SHA, ICON_SHA):
         raise ValueError('This package is for a different menu version.')
     return files
@@ -52,7 +52,7 @@ def patched_selector(original, files):
     block = f'''    # Local N-Gage tile, valid only for the verified MU1 frontend.
     if [ -f {FLAG} ] && [ ! -e {FAILED} ] &&
        [ -x {KIT}/start.sh ] && [ -x {KIT}/menu.bin ] && [ -x {KIT}/stock-menu.bin ] && [ -x /usr/bin/python3 ] &&
-       [ -f /mnt/mmc/N-Gage-PoC/settings/ports.py ] &&
+       [ -f /mnt/mmc/N-Gage/settings/ports.py ] &&
        {{ grep -qxF 'Stock Menu refresh' {FLAG} ||
           {{ grep -qxF 'N-Gage tile enabled' {FLAG} && [ "$(sha256sum {ICON} 2>/dev/null | cut -d' ' -f1)" = {ICON_SHA} ]; }}; }} &&
        /usr/bin/sha256sum --check --status <<'NGAGE_TILE_FILES'

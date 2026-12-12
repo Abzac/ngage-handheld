@@ -8,7 +8,7 @@ Play first-generation Nokia N-Gage games from the Apps screen on your RG35XXSP. 
 | --- | --- |
 | ![Games in the N-Gage Menu grid on RG35XXSP](docs/images/library-grid.png) | ![N-Gage Menu list with the selected game's cover](docs/images/library-list.png) |
 
-1. Extract **N-Gage-RG35XXSP-offline.zip**. Copy the contents of **Copy to TF1** to the card partition that already contains **Roms**. Place your **sym.rom** in **N-Gage Setup/System/**. Put each game's card files in `Roms/N-Gage/<game>/E/`. For example, Rayman should have `Roms/N-Gage/Rayman 3/E/System/Apps/RAYMAN3/RAYMAN3.APP`.
+1. Extract **N-Gage-RG35XXSP-offline.zip**. Copy the contents of **Copy to TF1** to the card partition that already contains **Roms**. Place your **sym.rom** in **N-Gage/**. Put each game's card files in `Roms/N-Gage/<game>/E/`. For example, Rayman should have `Roms/N-Gage/Rayman 3/E/System/Apps/RAYMAN3/RAYMAN3.APP`.
 2. On the console open **Applications → Apps → TF-1 → N-Gage Menu**, press **A** at **Initial N-Gage setup**, return to the library and press **A** on a game. **Y** chooses a core per game. **M + Start** shows its controls.
 
 After playing, back up `saves_RA/Roms/N-Gage/<game>/C/` for the shared phone save. For a full transfer copy both `saves_RA/Roms/N-Gage/` and `Roms/N-Gage/`. Keep the game folder names. See the [backup and controls guide](Handheld.md).

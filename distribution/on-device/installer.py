@@ -18,8 +18,8 @@ from library_scan import application, applications, discover, folder_cover, titl
 
 HERE = Path(__file__).resolve().parent
 SD = Path('/mnt/mmc')
-RUNTIME = SD/'N-Gage-PoC'
-KIT = SD/'N-Gage-Menu'
+RUNTIME = SD/'N-Gage'
+KIT = RUNTIME/'Menu'
 LIBRARY = SD/'Roms/N-Gage'
 VENDOR = Path('/mnt/vendor')
 BUILD = 'h700-sp-1'
@@ -116,13 +116,42 @@ def first_install(temp, rom):
     # Optional EKA resource and patch directories may be empty in a fresh profile.
     for n in ('resources','patch'):
         (system/'eka2l1'/n).mkdir(exist_ok=True)
-    kit.rename(KIT)
-    try:
-        runtime.rename(RUNTIME)
-    except BaseException:
-        KIT.rename(kit)
-        raise
+    kit.rename(runtime/'Menu')
+    RUNTIME.mkdir(exist_ok=True)
+    runtime.rename(RUNTIME/'.install-pending')
+    finish_install()
     return compatible
+
+
+def finish_install():
+    pending=RUNTIME/'.install-pending'
+    if pending.is_symlink() or not pending.is_dir():
+        raise ValueError('Invalid pending N-Gage installation')
+    moves=[]
+    duplicates=[]
+    directories=[]
+    def collect(src,dst):
+        if dst.is_symlink():
+            raise ValueError('Unexpected link at '+str(dst))
+        if not dst.exists():
+            moves.append((src,dst))
+        elif src.is_dir() and dst.is_dir():
+            for entry in src.iterdir():
+                collect(entry,dst/entry.name)
+            directories.append(src)
+        elif src.is_file() and dst.is_file() and sha(src)==sha(dst):
+            duplicates.append(src)
+        else:
+            raise ValueError('Existing file differs at '+str(dst))
+    for entry in sorted(pending.iterdir(),key=lambda p:p.name=='.ngvm-test'):
+        collect(entry,RUNTIME/entry.name)
+    for src,dst in moves:
+        src.rename(dst)
+    for src in duplicates:
+        src.unlink()
+    for src in directories:
+        src.rmdir()
+    pending.rmdir()
 
 def valid_card(path):
     with path.open('rb') as f:
@@ -218,11 +247,11 @@ def language(en,ru):
 
 
 def rom_source():
-    for path in (RUNTIME/'sym.rom',HERE/'System/sym.rom',SD/'N-Gage/sym.rom'):
+    for path in (RUNTIME/'sym.rom',HERE/'System/sym.rom'):
         if path.is_file() and path.stat().st_size==18612224 and hashlib.md5(path.read_bytes()).hexdigest()==ROM_HASH:
             return path
-    raise ValueError(language('Put your original Nokia N-Gage firmware file sym.rom in N-Gage Setup/System on the card. Both emulators need it to run the phone OS.',
-                              'Положите файл прошивки Nokia N-Gage sym.rom в N-Gage Setup/System на карте. Он нужен обоим эмуляторам для запуска ОС телефона.'))
+    raise ValueError(language('Put your original Nokia N-Gage firmware file sym.rom in N-Gage on the card. Both emulators need it to run the phone OS.',
+                              'Положите файл прошивки Nokia N-Gage sym.rom в N-Gage на карте. Он нужен обоим эмуляторам для запуска ОС телефона.'))
 
 
 @contextlib.contextmanager
@@ -281,7 +310,9 @@ def initial_setup():
     with setup_lock():
         system_check()
         rom=rom_source()
-        if not RUNTIME.exists() and not KIT.exists():
+        if (RUNTIME/'.install-pending').is_dir():
+            finish_install()
+        elif not (RUNTIME/'.ngvm-test').exists() and not KIT.exists():
             with tempfile.TemporaryDirectory(dir=SD,prefix='.ngage-install-') as temp:
                 first_install(Path(temp),rom)
         elif not (RUNTIME/'.ngvm-test').is_file():

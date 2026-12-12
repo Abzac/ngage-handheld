@@ -1,5 +1,5 @@
 #!/bin/sh
-kit=/mnt/mmc/N-Gage-Menu
+kit=/mnt/mmc/N-Gage/Menu
 trap 'exit 143' TERM HUP
 "$kit/menu.bin"
 rc=$?

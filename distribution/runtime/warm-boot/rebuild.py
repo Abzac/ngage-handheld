@@ -13,7 +13,7 @@ import zlib
 
 stage=Path(__file__).resolve().parent
 root=stage.parent
-assert root==Path('/mnt/mmc/N-Gage-PoC') and (root/'.ngvm-test').is_file()
+assert root==Path('/mnt/mmc/N-Gage') and (root/'.ngvm-test').is_file()
 parser=argparse.ArgumentParser()
 parser.add_argument('--ensure',action='store_true')
 opts=parser.parse_args()
