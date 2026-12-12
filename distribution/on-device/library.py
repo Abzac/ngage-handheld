@@ -370,10 +370,11 @@ class AdvancedMenu(platform_menu.Menu):
         scope=platform_menu.tr(self.scope_label(self.kind))
         titles={'main':lang('N-Gage Settings','Настройки N-Gage'),'ngvm':lang('NGVM settings','Настройки NGVM'),
                 'games':lang('Game saves','Сохранения игр'),'volumes':lang('Game saves','Сохранения игр'),
-                'disk':scope,'copies':lang('Backups','Резервные копии')}
-        detail=self.page in ('volumes','disk','copies')
+                'disk':scope,'copies':lang('Backups','Резервные копии'),'scaling':platform_menu.tr('Screen scaling')}
+        detail=self.page in ('volumes','disk','copies','scaling')
         text(20,54 if detail else 76,titles[self.page],25)
-        if detail:text(20,92,self.catalog.get(self.game,self.game or ''),17,muted)
+        if self.page=='scaling':text(20,92,self.scaling_detail(),17,muted)
+        elif detail:text(20,92,self.catalog.get(self.game,self.game or ''),17,muted)
         rows=self.rows()
         index=self.selected(rows)
         first=max(0,index-5)
@@ -383,7 +384,7 @@ class AdvancedMenu(platform_menu.Menu):
         if not rows:text(31,143,lang('No backups yet.','Пока нет копий.') if self.page=='copies' else lang('No saved games yet.','Пока нет сохранений.'),20,muted)
         current=rows[index][0] if rows else None
         footer=lang('↑ ↓  Choose     A  Select     B  Back','↑ ↓  Выбор     A  Выбрать     B  Назад')
-        if current=='softness':footer=lang('← →  Adjust     B  Back','← →  Изменить     B  Назад')
+        if current=='softness' or self.page=='scaling':footer=lang('← →  Adjust     B  Back','← →  Изменить     B  Назад')
         text(18,431,footer,18)
         if self.confirm is not None or self.notice or self.worker:
             image.alpha_composite(Image.new('RGBA',image.size,(0,0,0,165)))

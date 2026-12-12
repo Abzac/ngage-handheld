@@ -1,5 +1,7 @@
 """Fit the original SP frame and the 176 x 208 phone LCD to the active output."""
 import os
+import json
+from pathlib import Path
 import re
 import struct
 import sys
@@ -36,7 +38,25 @@ def display_size():
     raise RuntimeError('Cannot read the active display size. Set NGAGE_DISPLAY_SIZE=WIDTHxHEIGHT.')
 
 
-def video_settings(width, height, mode='integer'):
+def preferences(path):
+    try:
+        saved = json.loads(path.read_text(encoding='utf-8'))
+    except (FileNotFoundError, ValueError):
+        saved = {}
+    if not isinstance(saved, dict):
+        saved = {}
+    manual = saved.get('manual')
+    if type(manual) not in (int, float) or not 1 <= manual <= 65535 or manual * 2 % 1:
+        manual = 2
+    return {'selection': 'manual' if saved.get('selection') == 'manual' else 'auto',
+            'automatic': 'fit' if saved.get('automatic') == 'fit' else 'integer', 'manual': manual}
+
+
+def manual_limit(width, height):
+    return min(width * 2 // 176, height * 2 // 208) / 2
+
+
+def video_settings(width, height, mode='integer', manual=2):
     # All four frames have a centered 352 x 416 opening in a 640 x 480 drawing.
     if mode == 'integer':
         multiple = min(width // 176, height // 208)
@@ -44,8 +64,12 @@ def video_settings(width, height, mode='integer'):
         scale = game_scale / 2
     elif mode == 'fit':
         scale = min(width / 640, height / 480)
+    elif mode == 'manual':
+        limit = manual_limit(width, height)
+        game_scale = min(manual, limit) if limit >= 1 else min(width / 176, height / 208)
+        scale = game_scale / 2
     else:
-        raise ValueError('NGAGE_SCALE_MODE must be integer or fit')
+        raise ValueError('NGAGE_SCALE_MODE must be integer, fit or manual')
     frame_x, frame_y = 640 * scale / width, 480 * scale / height
     settings = {
         'video_fullscreen_x': width, 'video_fullscreen_y': height,
@@ -68,8 +92,10 @@ def video_settings(width, height, mode='integer'):
 
 if __name__ == '__main__':
     try:
-        mode = os.environ.get('NGAGE_SCALE_MODE', 'integer')
-        for key, value in video_settings(*display_size(), mode).items():
+        prefs = preferences(Path(__file__).with_name('scaling.json'))
+        selected = prefs['automatic'] if prefs['selection'] == 'auto' else 'manual'
+        mode = os.environ.get('NGAGE_SCALE_MODE', selected)
+        for key, value in video_settings(*display_size(), mode, prefs['manual']).items():
             print(f'{key} = "{value}"')
     except (ImportError, RuntimeError, ValueError) as error:
         sys.exit(str(error))

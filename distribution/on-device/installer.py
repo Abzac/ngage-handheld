@@ -388,6 +388,9 @@ def refresh_player_defaults():
     import tile_manager as tile
 
     previous = {
+        'appearance/frames/Classic.png': ('d147db1e10417293fd9e45816667d3a5840818b77b4eedfabe12cceb7e625ac1',),
+        'appearance/frames/QD-Copper.png': ('e96b12c7de180a37e30775523515d7bd3cf0d4069dfaa4017c4b880b18931027',),
+        'appearance/frames/QD-Silver.png': ('64c2078eaa71aed6905af63e9c82fd13653756be26fd6f873451f082f7223cc8',),
         'appearance/session.sh': ('493a91d789e630d9fb433fcd5abb09cfa3052b9dc3c0c5a70e169eee14d91a16',
                                   '28320db76a6c825ca5037e6754e1b91d7a3154a5e65149b27610d2db218f7567'),
         'appearance/visual.cfg': ('02ee30e330e8e22d01e530b1d3512bb82c59443d574451d320560e6605191e2c',),
@@ -398,7 +401,7 @@ def refresh_player_defaults():
         'settings/controls_overlay.py': ('46a4c1edb1d22fdfb180a6c91eb1429e5651a0e7e53dba8dfe6d009f78eef383',),
     }
     with verified_zip(HERE/'runtime.zip') as archive:
-        for name in ('settings/gamefiles.py','appearance/display.py'):
+        for name in ('settings/gamefiles.py','settings/display_scale.py'):
             with archive.open(name) as src:
                 add_missing(src,RUNTIME/name)
         for frame in ('QD-Silver','QD-Copper','Classic','Neutral'):

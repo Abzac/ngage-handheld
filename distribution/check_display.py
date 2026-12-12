@@ -1,5 +1,6 @@
 """Verify the display setup from the unpacked runtime without a physical LCD."""
 import math
+import json
 import os
 import re
 import subprocess
@@ -23,7 +24,21 @@ def check_display(runtime):
     for (width, height), integer, fit in examples:
         for mode, expected in (('integer', integer), ('fit', fit)):
             verify_mode(ui, state, width, height, mode, expected)
-    print('Verified game and frame alignment in both modes at', len(examples), 'resolutions.')
+    prefs=runtime/'settings/scaling.json'
+    for multiple, dimensions, expected in ((1,(320,240),(176,208)),(1,(1920,1080),(176,208)),
+                                          (2.5,(1280,720),(440,520)),(4.5,(1920,1080),(792,936)),
+                                          (5,(1920,1080),(880,1040)),(5,(640,480),(352,416)),
+                                          (1,(160,144),(122,144))):
+        stored=json.dumps({'selection':'manual','manual':multiple,'automatic':'fit'})
+        prefs.write_text(stored)
+        verify_mode(ui,state,*dimensions,None,expected)
+        assert prefs.read_text()==stored
+    prefs.write_text('{"selection":"auto","automatic":"fit","manual":1}')
+    verify_mode(ui,state,1920,1080,None,(792,936))
+    prefs.write_text('{')
+    verify_mode(ui,state,640,480,None,(352,416))
+    prefs.unlink()
+    print('Verified automatic modes at', len(examples), 'resolutions, manual scales, display changes and preference recovery.')
 
 
 def verify_mode(ui, state, width, height, mode, expected):
@@ -35,7 +50,7 @@ def verify_mode(ui, state, width, height, mode, expected):
         subprocess.run(['sh', str(ui/'session.sh')], env=env, check=True, stdout=subprocess.PIPE)
         cfg = state.read_text()
     else:
-        cfg = subprocess.check_output([sys.executable, str(ui/'display.py')], env=env, text=True)
+        cfg = subprocess.check_output([sys.executable, str(ui.parent/'settings/display_scale.py')], env=env, text=True)
     pairs = re.findall(r'^(\w+) = "([^"]*)"', cfg, re.M)
     settings = dict(pairs)
     assert (settings['video_fullscreen_x'], settings['video_fullscreen_y']) == (str(width), str(height))

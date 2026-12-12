@@ -27,6 +27,7 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
         assert menu_zip.read('manage.py') == (setup/'tile_manager.py').read_bytes()
         assert runtime_zip.read('settings/QD-transparent.png') == (work/'Copy to TF1/Roms/APPS/Imgs/N-Gage Menu.png').read_bytes()
         assert runtime_zip.read('settings/menu.py') == (setup/'ui/menu.py').read_bytes()
+        assert runtime_zip.read('settings/display_scale.py') == (setup/'ui/display_scale.py').read_bytes()
         assert runtime_zip.read('settings/save_layout.py') == (setup/'ui/save_layout.py').read_bytes()
         assert runtime_zip.read('settings/gamefiles.py') == (setup/'gamefiles.py').read_bytes()
     apps=work/'Copy to TF1/Roms/APPS'
@@ -100,7 +101,7 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
     with zipfile.ZipFile(setup/'runtime.zip') as runtime:
         from check_display import check_display
         display_runtime=work/'display'
-        for member in ('test.cfg','cards-exit.cfg','appearance/session.sh','appearance/display.py',
+        for member in ('test.cfg','cards-exit.cfg','appearance/session.sh','settings/display_scale.py',
                        'appearance/visual.cfg','appearance/frames/QD-Silver.cfg'):
             runtime.extract(member,display_runtime)
         check_display(display_runtime)
@@ -112,7 +113,8 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
             prefix = 'appearance/frames/'+frame
             assert f'overlay0_overlay = "{frame}.png"'.encode() in runtime.read(prefix+'.cfg')
             png = runtime.read(prefix+'.png')
-            assert png.startswith(b'\x89PNG\r\n\x1a\n') and png[16:24] == bytes.fromhex('00000280000001e0')
+            dimensions=tuple(int.from_bytes(png[i:i+4],'big') for i in (16,20))
+            assert png.startswith(b'\x89PNG\r\n\x1a\n') and dimensions==((640,480) if frame=='Neutral' else (1440,1080))
         assert b'overlay="$ui/frames/QD-Silver.cfg"' in runtime.read('appearance/session.sh')
         assert b'Abdess/retrobios/blob/main/bios/Nokia/N-Gage/SYM.ROM' in (setup.parent/'PUT SYM.ROM HERE.txt').read_bytes()
         for suffix in ('glsl', 'glslp'):

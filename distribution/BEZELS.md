@@ -1,6 +1,8 @@
 # Display frames and smoothing
 
-The four frames use a 640 × 480 drawing with a 352 × 416 opening for the original 176 × 208 game image. QD Silver is selected on a new installation. The adaptive-display build scales the frame with the game and can crop the outer edges of the phone. For example, on a 1280 × 720 screen the game occupies 528 × 624 pixels, exactly 3× its original size. See “Other screens and handhelds” in the compatibility guide for the full-frame option.
+QD Silver is selected on a new installation. The three handset frames are 1440 × 1080 with a centered 792 × 936 opening. The plain Neutral frame uses the same proportions at 640 × 480. A single preset for each design covers every screen size. On a 1920 × 1080 output, **Fit Frame** shows the handset artwork at its native resolution.
+
+Open **N-Gage Menu → Start → N-Gage Settings → Screen scaling**. **Automatic → Pixel Perfect** keeps the game on whole pixels and may crop the outer edge of the handset. **Automatic → Fit Frame** shows the whole frame. **Manual** lets you select the game scale in half steps starting at 1×. Your choice takes effect at the next launch.
 
 1. During play, press **M** to open RetroArch. From its main menu open **Settings → On-Screen Display → On-Screen Overlay → Overlay Preset**.
 2. Open **N-Gage/appearance/frames/** on TF-1. Choose **QD-Silver.cfg**, **QD-Copper.cfg**, **Classic.cfg** or **Neutral.cfg**. Use **Display Overlay** to show or hide the frame.

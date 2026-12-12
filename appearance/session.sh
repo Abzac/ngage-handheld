@@ -27,7 +27,7 @@ fi
     [ -s "$overlay" ] || enabled=false
     printf 'overlay_directory = "%s/frames"\ninput_overlay = "%s"\ninput_overlay_enable = "%s"\n' "$ui" "$overlay" "$enabled"
     printf 'video_shader_dir = "%s/shaders"\nvideo_shader_enable = "%s"\n' "$ui" "$shader"
-    python3 -B "$ui/display.py"
+    python3 -B "$PWD/settings/display_scale.py"
 } >"$state.new"
 mv "$state.new" "$state"
 if [ "$shader" = true ]; then

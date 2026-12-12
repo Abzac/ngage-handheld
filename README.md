@@ -2,6 +2,8 @@
 
 Play first-generation Nokia N-Gage games from the Apps screen on your RG35XXSP. One offline download includes two ready-to-run emulators, a game browser and 28 game folders with covers and controller profiles. Bring your own Nokia firmware and games. A Windows or Linux computer is enough to copy the files.
 
+The RG35XXSP (640 × 480) is the only handheld we've tested. This branch also sizes the game and its frame for other displays, so it may work on other Linux handhelds with a compatible runtime. We’ve checked those layouts on a PC. Release 0.1.4 still uses the SP layout. [Other screens and handhelds](distribution/COMPATIBILITY.md#other-screens-and-handhelds)
+
 **[Download the offline player (.zip)](https://github.com/Abzac/ngage-handheld/releases/latest/download/N-Gage-RG35XXSP-offline.zip)** · [All releases](https://github.com/Abzac/ngage-handheld/releases) · [Install on your card](distribution/INSTALL.md) · [Установка по-русски](distribution/INSTALL.ru.md)
 
 | Grid | List and cover |
@@ -19,6 +21,8 @@ Games start with **EKA2L1** by default. In the first tunnel in *Ashen*, EKA2L1 r
 On the Allwinner H700, expect roughly **15–20 FPS** during play, with lighter scenes approaching 25 FPS. Every game we've played on the SP so far has felt playable. That pace feels familiar from the original N-Gage, though we haven't measured the same scenes on the phone.
 
 In *Asphalt: Urban GT*, both cores averaged about **20 FPS** during the first 24 seconds of the Miami race. [Scene-by-scene measurements](distribution/COMPATIBILITY.md#gameplay-performance)
+
+The original game image is **176 × 208**. On the SP it fills **352 × 416** at 2×. Other displays can use a larger integer scale or show the complete phone frame. [Screen sizes and example layouts](distribution/COMPATIBILITY.md#other-screens-and-handhelds)
 
 | Rayman 3 · the bridge | Asphalt: Urban GT · Miami at 126 km/h |
 | --- | --- |
@@ -38,6 +42,8 @@ After playing, back up `saves_RA/Roms/N-Gage/<game>/C/` for the shared phone sav
 Highlight a game and press **A** to play. **Y** selects its core, **Select** switches between the grid and list, and **Start → N-Gage Settings** opens the settings shown below.
 
 ![N-Gage Settings with Game saves selected](docs/images/menu-settings.png)
+
+**Screen scaling** applies to both cores the next time you launch a game. Choose **Automatic → Pixel Perfect** for the largest whole-pixel game image that fits, or **Automatic → Fit Frame** to see the entire handset frame. Choose **Manual** and press **Left / Right** on **Magnification** for 1×, 1.5×, 2× and further half steps that fit your screen. The panel shows the resulting game dimensions.
 
 - **Back up or restore progress.** Open **Game saves**, choose a title and select **Back up saves** or **Restore a backup**. A dated backup includes the phone save shared by both cores. Restoring it also backs up the current progress. **X** in the library offers a shortcut to the same backups.
 - **Change the frame.** During a game, press **M** to open RetroArch. From its main menu, open **Settings → On-Screen Display → On-Screen Overlay → Overlay Preset**. In `N-Gage/appearance/frames/`, choose **QD-Silver.cfg** (the default), **Classic.cfg**, **QD-Copper.cfg**, or **Neutral.cfg**. Turn off **Display Overlay** to hide the frame. Exit the game normally to remember the selection.

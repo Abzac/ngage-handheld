@@ -68,7 +68,7 @@ def build(out, cores=None):
     for name in ('installer.py','wizard.py','seed.py','library.py','gamefiles.py'):
         payload[name]=read(HERE/'on-device'/name)
     payload['tile_manager.py']=menu['manage.py']
-    for name in ('menu','control','save_layout'):
+    for name in ('menu','control','save_layout','display_scale'):
         payload['ui/'+name+'.py']=runtime['settings/'+name+'.py']
     payload['library_scan.py']=runtime['library/library_scan.py']
     payload['mkdrive.py']=runtime['library/mkdrive.py']

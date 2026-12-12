@@ -1,5 +1,6 @@
 """Gamepad-operated N-Gage settings for Applications / Apps on the SP."""
 import ctypes
+import json
 from datetime import datetime
 import os
 from pathlib import Path
@@ -12,6 +13,8 @@ import time
 from PIL import Image,ImageDraw,ImageFont
 import sdl2
 from control import ROOT,GAMES,activity_lock,game_active,options,set_option,set_shader,set_softness,visual
+from control import atomic_write
+import display_scale
 import save_layout
 import gamefiles
 
@@ -104,6 +107,10 @@ ENGLISH={
     'Файл изменился во время записи. Повтори операцию.': 'The file changed during the update. Try again.',
 }
 
+ENGLISH.update({'Масштаб изображения':'Screen scaling','Выбор масштаба':'Scale control',
+                'Автоматически':'Automatic','Вручную':'Manual','Автоматический режим':'Auto mode',
+                'Пиксель в пиксель':'Pixel Perfect','Вписать рамку':'Fit Frame','Увеличение':'Magnification',
+                'По размеру экрана':'Fit to screen','Экран':'Display','Игра':'Game','← →  Изменить':'← →  Adjust'})
 RUSSIAN_LABELS = {value: key for key, value in ENGLISH.items()}
 
 def tr(text):
@@ -171,9 +178,20 @@ class Menu:
             install = [('install','Initial N-Gage setup','›',True)] if setup.is_file() else []
             return [('play','Play a game','›',True)] + install + [('shader','Сглаживание',val(on),True),
                     ('softness','Мягкость краёв',f'{strength} %',on),
+                    ('scaling','Screen scaling','›',True),
                     ('ngvm','Настройки NGVM','›',True),
                     ('games','Сохранения игр','›',True),
                     ('tile','Оболочка приставки','›',TILE_CONTROL.is_file())]
+        if self.page=='scaling':
+            auto=self.scaling['selection']=='auto'
+            rows=[('selection','Scale control','Automatic' if auto else 'Manual',True)]
+            if auto:
+                rows.append(('automatic','Auto mode','Fit Frame' if self.scaling['automatic']=='fit' else 'Pixel Perfect',True))
+            else:
+                limit=display_scale.manual_limit(*self.screen_size)
+                value=min(self.scaling['manual'],limit)
+                rows.append(('manual','Magnification',f'{value:g}×' if limit>=1 else 'Fit to screen',limit>=1))
+            return rows
         if self.page=='play':
             sys.path.insert(0,str(ROOT/'library'))
             from library_scan import discover,title
@@ -211,6 +229,28 @@ class Menu:
                 'Profile':'Профиль MMC в EKA2L1','Library':'Сохранения игр'}[kind]
     def selected(self,rows):
         return min(self.cursor.get(self.page,0),max(0,len(rows)-1))
+    def scaling_detail(self):
+        width,height=self.screen_size
+        mode=self.scaling['automatic'] if self.scaling['selection']=='auto' else 'manual'
+        cfg=display_scale.video_settings(width,height,mode,self.scaling['manual'])
+        return (f"{tr('Display')} {width}×{height}   ·   {tr('Game')} "
+                f"{cfg['custom_viewport_width']}×{cfg['custom_viewport_height']}")
+    def adjust_scale(self,item,key):
+        old=self.scaling[item]
+        if item=='manual':
+            if key=='A':return
+            limit=display_scale.manual_limit(*self.screen_size)
+            new=max(1,min(limit,min(old,limit)+(0.5 if key=='right' else -0.5)))
+        else:
+            choices=('auto','manual') if item=='selection' else ('integer','fit')
+            if key=='A':
+                new=choices[1] if old==choices[0] else choices[0]
+            else:
+                new=choices[1] if key=='right' else choices[0]
+        if new!=old:
+            updated={**self.scaling,item:new}
+            atomic_write(ROOT/'settings/scaling.json',json.dumps(updated)+'\n')
+            self.scaling=updated
     def question(self,action):
         self.confirm=action;self.yes=False
     def answer(self):
@@ -256,7 +296,7 @@ class Menu:
         if key in ('B','M'):
             if self.page=='main':self.running=False
             else:self.page={'copies':'volumes' if self.kind=='Library' else 'disk','disk':'volumes',
-                            'play':'main','volumes':'games','games':'main','tile':'main','ngvm':'main'}[self.page]
+                            'play':'main','volumes':'games','games':'main','tile':'main','ngvm':'main','scaling':'main'}[self.page]
             return
         rows=self.rows()
         if not rows:return
@@ -266,6 +306,9 @@ class Menu:
             return
         item,_,_,active=rows[index]
         if not active:return
+        if self.page=='scaling':
+            if key in ('A','left','right'):self.adjust_scale(item,key)
+            return
         if self.page=='play' and key=='A':
             self.play_card=item
             self.running=False
@@ -288,6 +331,10 @@ class Menu:
                 self.running=False
                 self.open_installer=True
             elif item=='rebuild' and key=='A':self.question('rebuild')
+            elif item=='scaling' and key=='A':
+                self.screen_size=display_scale.display_size()
+                self.scaling=display_scale.preferences(ROOT/'settings/scaling.json')
+                self.page='scaling'
             elif item=='ngvm' and key=='A':self.page='ngvm'
             elif item=='games' and key=='A':
                 self.catalog=gamefiles.saved_games(ROOT,GAMES)
@@ -321,11 +368,12 @@ class Menu:
         def right(x,y,s,size=21,color=FG):d.text((x,y),tr(s),font=font(size),fill=color,anchor='rm')
         scope=self.scope_label(self.kind)
         title={'play':'Play a game','main':'Настройки N-Gage','ngvm':'Настройки NGVM','games':'Сохранения игр',
-               'volumes':'Хранилище сохранений','disk':scope,
+               'volumes':'Хранилище сохранений','disk':scope,'scaling':'Screen scaling',
                'copies':'Резервные копии','tile':'Оболочка приставки'}[self.page]
         label(24,34,title,31)
         if self.page=='main':label(25,75,'Для всех игр N-Gage',19,MUTED)
         elif self.page=='ngvm':label(25,75,'NGVM',19,MUTED)
+        elif self.page=='scaling':label(25,75,self.scaling_detail(),19,MUTED)
         elif self.page=='tile':label(25,75,self.tile_status,18,MUTED)
         elif self.page in ('games','play'):label(25,75,'Выбери игру',19,MUTED)
         else:label(25,75,self.catalog.get(self.game,self.game),20,MUTED)
@@ -358,7 +406,8 @@ class Menu:
         if self.page=='disk' and item=='copies' and not rows[index][3]:hint='Резервных копий пока нет.'
         if hint:label(24,395,hint,18,MUTED)
         d.line((18,428,622,428),fill=LINE)
-        if item=='softness':label(24,452,'← →  Мягкость',18)
+        if self.page=='scaling':label(24,452,'← →  Adjust',18)
+        elif item=='softness':label(24,452,'← →  Мягкость',18)
         elif self.page in ('main','ngvm') and item in ('fastboot','dynamic_mips','shader'):label(24,452,'A  Переключить',18)
         else:label(24,452,'A  Выбрать',18)
         right(615,452,'B  Выход' if self.page=='main' else 'B  Назад',18)

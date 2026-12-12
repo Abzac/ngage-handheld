@@ -64,17 +64,18 @@ Windows and Linux are supported for copying the player, preparing library folder
 
 ## Other screens and handhelds
 
-Release 0.1.4 targets the 640 × 480 SP screen. The experimental adaptive-display build selects the largest whole-number scale that shows the complete 176 × 208 game. The bezel scales with the game. Its outer edges may extend past the display. On displays smaller than the original game, the player scales it down proportionally. The menu and controls guide always fit in full.
+Release 0.1.4 targets the 640 × 480 SP screen. The adaptive-display build reads the output size at launch. In the default **Automatic → Pixel Perfect** mode, it picks the largest integer scale that fits the complete 176 × 208 game. The bezel scales with the game and its outer edges can extend past the display. **Automatic → Fit Frame** keeps the entire handset visible, with margins where needed. Both modes preserve proportions. The table gives PC-checked layouts. Physical testing of the player has been limited to the RG35XXSP.
 
 | Screen | Game at default scale | Scale | Game with the full frame fitted |
 | --- | --- | --- | --- |
+| 320 × 240 | 176 × 208 | 1× | 176 × 208 (1×) |
 | 640 × 480 | 352 × 416 | 2× | 352 × 416 (2×) |
 | 720 × 720 | 528 × 624 | 3× | 396 × 468 (2.25×) |
 | 1280 × 720 | 528 × 624 | 3× | 528 × 624 (3×) |
 | 1280 × 960 | 704 × 832 | 4× | 704 × 832 (4×) |
 | 1920 × 1080 | 880 × 1040 | 5× | 792 × 936 (4.5×) |
 
-Set `NGAGE_SCALE_MODE=fit` in the launcher environment to show the full 4:3 frame with margins. The same image files work in both modes. Smoothing remains a separate preference. Set **Edge softness** to **0%** for crisp integer pixels.
+Open **N-Gage Menu → Start → N-Gage Settings → Screen scaling**. Set **Scale control** to **Manual** for a fixed magnification from 1× in half steps. When moving the card to a smaller display, the player limits the active scale to what fits and remembers your chosen value for a larger display. If the panel is smaller than the original game, Pixel Perfect and Manual scale it down proportionally. The menu and controls guide fit within the screen in every mode. Set **Edge softness** to **0%** for crisp edges at integer scales.
 
 RetroArch 1.22 positions the game using a centered custom viewport. The launcher reads visible framebuffer dimensions, or the SDL display mode when a framebuffer is unavailable. A porter can set `NGAGE_DISPLAY_SIZE=1280x720` in the launcher environment for a rotated panel, external output or a particular video backend. Use the actual output resolution seen by RetroArch. The 32-bit framebuffer workaround is restricted to the original 640 × 480 mode.
 
