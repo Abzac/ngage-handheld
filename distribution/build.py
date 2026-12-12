@@ -77,7 +77,11 @@ def build(out, cores=None):
     # Firmware is supplied separately at the platform root.
     payload['Games/PUT GAMES HERE.txt']=b'One folder, ZIP or MMC per game. See INSTALL.txt or INSTALL.ru.txt in the player download.'
     files={SETUP+n:b for n,b in payload.items()}
-    files['Copy to TF1/N-Gage/PUT SYM.ROM HERE.txt']=b'Put your Nokia sym.rom beside this note.'
+    files['Copy to TF1/N-Gage/PUT SYM.ROM HERE.txt']=(
+        b'Put your Nokia N-Gage firmware beside this note and name it sym.rom.\n'
+        b'Find the reference file or learn how to dump your phone in the game catalog:\n'
+        b'https://github.com/Abzac/ngage-catalog#firmware-and-game-files\n'
+    )
     for _,title,assets in folders:
         for name,data in assets.items():
             files['Copy to TF1/Roms/N-Gage/'+title+'/'+name]=data

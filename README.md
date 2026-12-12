@@ -8,6 +8,8 @@ Play first-generation Nokia N-Gage games from the Apps screen on your RG35XXSP. 
 | --- | --- |
 | ![Games in the N-Gage Menu grid on RG35XXSP](docs/images/library-grid.png) | ![N-Gage Menu list with the selected game's cover](docs/images/library-list.png) |
 
+Explore first-generation games through screenshots and control guides, or download empty folders to fill with your own game files. [Browse the N-Gage game catalog](https://abzac.github.io/ngage-catalog/) · [Firmware and game files](https://github.com/Abzac/ngage-catalog#firmware-and-game-files)
+
 ## Game compatibility and performance
 
 We expect any first-generation N-Gage game to run on the RG35XXSP with a complete copy of its game card and the library versions it needs. Copy the card contents into `Roms/N-Gage/<game>/E/` and keep the original layout, including any `System/Libs/` and `System/Programs/` directories and any DLLs beside the game's `.app`. [Games tested on the SP](distribution/COMPATIBILITY.md#games-tested-on-the-rg35xxsp)

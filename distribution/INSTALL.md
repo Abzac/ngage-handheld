@@ -6,7 +6,7 @@ You need a working RG35XXSP, its existing TF-1 system card, the player download,
 
 1. Download **N-Gage-RG35XXSP-offline.zip** from the **ngage-handheld** release and extract it on your computer. Shut down the SP and open TF-1's games partition in a card reader. You have the right partition when you see your existing **Roms** directory. If Windows offers to format a different partition, choose **Cancel**.
 2. Open **Copy to TF1** in the extracted ZIP. Copy the two folders inside, **N-Gage** and **Roms**, to that partition. Merge the Roms directories. On an existing library keep your customized covers and controls when your file manager asks. The card should contain **Roms/APPS/N-Gage Menu.sh** directly.
-3. Put your first-generation Nokia firmware file in **N-Gage/sym.rom** on TF-1. One copy is enough for both cores.
+3. Put your first-generation Nokia firmware file in **N-Gage/sym.rom** on TF-1. One copy is enough for both cores. [Find the matching firmware in the catalog](https://github.com/Abzac/ngage-catalog#firmware-and-game-files)
 4. Open **Roms/N-Gage**. Pick a prepared title and copy the contents of its original game card into **E**. If your source already contains **System**, copy that directory into **E** and merge it with the empty **System**. If your source opens directly to **Apps**, **Libs** and other System subdirectories, copy those into **E/System**. Keep extra card-root files inside **E**. For a game without a template, create its title folder and **E** yourself. One folder holds one game.
 
 Example on the card, after adding Rayman 3:
@@ -46,7 +46,7 @@ Both emulators read and write the same internal phone folder, for example **save
 
 ## Where to get sym.rom
 
-Use a backup from your N-Gage or your previous installation. The known file is **18,612,224 bytes**, MD5 **64a95a4a884cf4cc15a566b856603193**. The installer checks both. On Windows you can check with `Get-FileHash .\sym.rom -Algorithm MD5`, on Linux with `md5sum sym.rom`. The development copy was originally fetched from the RetroBIOS location named by upstream and verified against that MD5. The Nokia phone operating system is separate from the Anbernic firmware and game distribution. Owners can extract it from their own phone using the [EKA2L1 ROM dumping guide](https://eka2l1.github.io/quickstart/ngage/#obtaining-the-n-gage-system-rom). The [upstream NGVM release notes](https://github.com/plasticbugs/n-gage/releases/tag/v1.4.1) identify the reference image under `bios/Nokia/N-Gage/SYM.ROM`. Name the copy on the card `sym.rom`.
+Use a backup from your Nokia N-Gage or a previous installation. The catalog links to the reference image and explains how to dump your phone. The installer checks the size (**18,612,224 bytes**) and MD5 (`64a95a4a884cf4cc15a566b856603193`). On Windows you can check the file with `Get-FileHash .\sym.rom -Algorithm MD5`. On Linux use `md5sum sym.rom`. [Firmware and game files in the N-Gage catalog](https://github.com/Abzac/ngage-catalog#firmware-and-game-files)
 
 ## If something is missing
 

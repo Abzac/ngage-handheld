@@ -1,7 +1,7 @@
 {
   "catalog": {
     "repository": "ngage-catalog",
-    "commit": "3a55ed14668cc8843dee939425997947e31fb480"
+    "commit": "c48980b96c0bc6b51a79e456f22b436e5bc1c1c1"
   },
   "ngvm": {
     "repository": "ngvm-libretro",
