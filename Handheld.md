@@ -24,4 +24,8 @@ A folder game's **controls.keys** sits next to its **E** directory. A prepared M
 
 Select a title in N-Gage Menu and press **X → Back up saves** or **Restore latest backup**. Library snapshots go in `saves_RA/Roms/N-Gage/Backups/Library/<game>/`. To preserve everything, including files an EKA2L1 game wrote into its own card folder, close the game and copy both the save tree and the game library to your computer. Reuse the same folder names when restoring.
 
-NGVM Fast Boot caches a phone startup point. Ordinary game progress is in the folders above. The Fast Boot snapshot belongs to NGVM and can be rebuilt in its settings.
+With Fast Boot enabled, NGVM starts the phone once for each game's C: drive. After the system splash has closed and the phone services are ready, it records a snapshot and inserts the game card. The next launch resumes at card insertion. The game's own title screens still play.
+
+The cache is `saves_RA/Roms/N-Gage/<game>/NGVM-boot-v1.gz`. NGVM recreates it if the firmware or the files Symbian used at boot have changed. Rebuild Fast Boot in NGVM Settings to start fresh. The game's progress lives in `C/` and stays available to both cores.
+
+EKA2L1 starts the Symbian services it implements and launches the application directly. It shares the game's C: folder with NGVM and has its own startup path. The NGVM Fast Boot setting applies only to NGVM.

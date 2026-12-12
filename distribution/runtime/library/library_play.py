@@ -37,7 +37,7 @@ def play(root, game, profile, env, log, engine, fastboot):
     core = modules/('folder_paged_library.so' if paged else 'folder_library.so')
     if paged and not core.is_file():
         raise FileNotFoundError('The optional on-demand NGVM core is missing: '+str(core))
-    for key in ('NGVM_SAVE_FILE', 'NGAGE_FAT_PLAN', 'NGVM_E_DELTA', 'NGVM_E_DELTA_DIR', 'NGVM_WARM_BOOT'):
+    for key in ('NGVM_SAVE_FILE', 'NGAGE_FAT_PLAN', 'NGVM_E_DELTA', 'NGVM_E_DELTA_DIR', 'NGVM_WARM_BOOT', 'NGVM_FOLDER_SNAPSHOT'):
         env.pop(key, None)
     if paged:
         env['NGVM_PAGED_CARD'] = '1'
@@ -60,9 +60,8 @@ def play(root, game, profile, env, log, engine, fastboot):
         else:
             env['NGVM_E_DELTA'] = str(delta_dir/(digest+'.delta'))
         if fastboot:
-            # The core checks the pre-C snapshot against the guest build and
-            # cold-boots if it is absent. No game-specific C: cache is needed.
             env['NGVM_WARM_BOOT'] = 'cached'
+            env['NGVM_FOLDER_SNAPSHOT'] = str(shared/'NGVM-boot-v1.gz')
         preset = subprocess.check_output(['/bin/sh', str(root/'appearance/session.sh')],
                                          env=env, text=True, stderr=log).strip()
         cmd = ['/mnt/vendor/deep/retro/retroarch64', '-v', '-c', str(root/'appearance/session.cfg')]

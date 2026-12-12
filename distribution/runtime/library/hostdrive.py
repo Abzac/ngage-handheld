@@ -5,6 +5,8 @@ The return value PASS hands a request for another drive back to the ROM.
 """
 import errno
 import fnmatch
+import hashlib
+import json
 import os
 import stat
 import struct
@@ -193,6 +195,76 @@ class HostDrive:
         self.last = FIRST_HANDLE
         self.default = ('C', ())
         self.sessions = {}
+        self.boot_paths = set() if os.environ.get('NGVM_FOLDER_SNAPSHOT') else None
+        self.boot_dirs = set()
+
+    def fingerprint(self, parts, listing):
+        path = self.local(parts)
+        if path.is_file():
+            digest = hashlib.sha256()
+            with path.open('rb') as f:
+                for block in iter(lambda: f.read(65536), b''):
+                    digest.update(block)
+            return digest.hexdigest()
+        if path.is_dir():
+            if listing:
+                return sorted(p.name.casefold() for p in path.iterdir() if not linked(p))
+            return 'directory'
+        return None
+
+    def boot_state(self):
+        paths, self.boot_paths = self.boot_paths, None
+        handles = []
+        for (session, number), obj in self.handles.items():
+            if isinstance(obj, OpenFile):
+                info = ['file', obj.path.relative_to(self.root).parts, obj.mode,
+                        obj.f.tell(), sorted(obj.locks)]
+            else:
+                info = ['dir', [r.hex() for r in obj.records], obj.pos]
+            handles.append([session, number, info])
+        dependencies = [(p, p in self.boot_dirs, self.fingerprint(p, p in self.boot_dirs))
+                        for p in sorted(paths)]
+        return json.dumps([1, self.last, self.default, list(self.sessions.items()),
+                           dependencies, handles], separators=(',', ':')).encode()
+
+    def restore_boot_state(self, data):
+        # Reopen through local() to enforce the same C: boundary as guest I/O.
+        # Stage all handles before publishing any to the live file server.
+        handles = {}
+        try:
+            version, last, default, sessions, dependencies, saved = json.loads(data)
+            if version != 1 or last < FIRST_HANDLE or not dependencies:
+                return False
+            for parts, listing, previous in dependencies:
+                if self.fingerprint(parts, listing) != previous:
+                    return False
+            for session, number, info in saved:
+                if not FIRST_HANDLE < number <= last or (session, number) in handles:
+                    return False
+                if info[0] == 'file':
+                    _, parts, mode, pos, locks = info
+                    path = self.local(parts)
+                    obj = OpenFile(path, mode, path.open('r+b' if mode & 0x200 else 'rb', buffering=0))
+                    handles[session, number] = obj
+                    obj.f.seek(pos)
+                    obj.locks = set(map(tuple, locks))
+                elif info[0] == 'dir':
+                    obj = OpenDir([bytes.fromhex(r) for r in info[1]])
+                    handles[session, number] = obj
+                    obj.pos = info[2]
+                else:
+                    return False
+            restored_sessions = {s: (d, tuple(p)) for s, (d, p) in sessions}
+            self.default = (default[0], tuple(default[1]))
+            self.sessions, self.handles, self.last = restored_sessions, handles, last
+            self.boot_paths = None
+            handles = {}
+            return True
+        except (OSError, ValueError, TypeError, IndexError, FsError):
+            return False
+        finally:
+            for obj in handles.values():
+                obj.close()
 
     def close(self):
         for item in self.handles.values():
@@ -273,6 +345,9 @@ class HostDrive:
     def directory(self, session, parts, pattern, mask, uids, h):
         component(pattern, pattern=True)
         directory = self.local(parts)
+        if self.boot_paths is not None:
+            self.boot_paths.add(tuple(parts))
+            self.boot_dirs.add(tuple(parts))
         if not directory.is_dir():
             raise FsError(-12)
         entries = []
@@ -447,6 +522,8 @@ class HostDrive:
             self.directory(session, parts if is_path else parts[:-1], pattern, b, uids, h)
             return 0
         path = self.local(parts)
+        if self.boot_paths is not None:
+            self.boot_paths.add(tuple(parts))
         if op in (27, 28, 29):
             self.open_file(session, path, op, b, h)
         elif op == 30:

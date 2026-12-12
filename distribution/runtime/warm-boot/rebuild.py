@@ -17,7 +17,16 @@ assert root==Path('/mnt/mmc/N-Gage') and (root/'.ngvm-test').is_file()
 parser=argparse.ArgumentParser()
 parser.add_argument('--ensure',action='store_true')
 opts=parser.parse_args()
-identity=re.search(r'"([0-9a-f]{64})"',(stage/'warm_id.h').read_text()).group(1).encode()+b'\0'
+header = stage / 'warm_id.h'
+try:
+    definition = header.read_bytes()
+except OSError as exc:
+    raise SystemExit(f'Cannot read {header}: {exc.strerror}. Restore warm_id.h from the matching NGVM build.') from exc
+match = re.search(rb'^[ \t]*#[ \t]*define[ \t]+WARM_BUILD_ID[ \t]+"([0-9a-f]{64})"[ \t]*(?://|/\*|\r?$)',
+                  definition, re.MULTILINE)
+if match is None:
+    raise SystemExit(f'Invalid WARM_BUILD_ID in {header}. Restore warm_id.h from the matching NGVM build.')
+identity = match.group(1) + b'\0'
 def valid(name,kind):
     try:
         with gzip.open(stage/(name+'.gz'),'rb') as f:
@@ -57,4 +66,10 @@ with (stage/'snapshot-build.lock').open('a') as lock:
             if cached.is_file():
                 archive.mkdir(exist_ok=True,parents=True)
                 cached.replace(archive/cached.name)
+        saves=root.parent/'saves_RA/Roms/N-Gage'
+        for cached in saves.glob('*/NGVM-boot-v1.gz'):
+            if cached.is_file() and not cached.is_symlink() and not cached.parent.is_symlink():
+                target=archive/'folders'/cached.parent.name
+                target.mkdir(exist_ok=True,parents=True)
+                cached.replace(target/cached.name)
     print('The neutral Nokia is ready.',flush=True)
