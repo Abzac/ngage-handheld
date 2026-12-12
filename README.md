@@ -2,7 +2,7 @@
 
 Play first-generation Nokia N-Gage games from the Apps screen on your RG35XXSP. One offline download includes two ready-to-run emulators, a game browser and 28 game folders with covers and controller profiles. Bring your own Nokia firmware and games. A Windows or Linux computer is enough to copy the files.
 
-**[Download the player from Releases](../../releases/latest)** · **[Install on your card](distribution/INSTALL.md)** · **[Установка по-русски](distribution/INSTALL.ru.md)**
+**[Download the offline player (.zip)](https://github.com/Abzac/ngage-handheld/releases/latest/download/N-Gage-RG35XXSP-offline.zip)** · [All releases](https://github.com/Abzac/ngage-handheld/releases) · [Install on your card](distribution/INSTALL.md) · [Установка по-русски](distribution/INSTALL.ru.md)
 
 | Grid | List and cover |
 | --- | --- |

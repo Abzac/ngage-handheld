@@ -41,5 +41,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
+          PLAYER_NOTES: |
+            Download **N-Gage-RG35XXSP-offline.zip** under **Assets**. It includes N-Gage Menu, both emulator cores and game folders with covers and controls.
+
+            Extract the ZIP on your computer and open **INSTALL.txt** (English) or **INSTALL.ru.txt** (Russian). You will need your own Nokia firmware and game files.
         run: |
-          gh release create "$RELEASE_TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "N-Gage for RG35XXSP $RELEASE_TAG" --generate-notes
+          gh release create "$RELEASE_TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "N-Gage for RG35XXSP $RELEASE_TAG" --notes "$PLAYER_NOTES" --generate-notes
