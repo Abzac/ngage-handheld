@@ -50,7 +50,7 @@ ENGLISH={
     'Резервные копии':'Backups','Перед сбросом':'Before reset','До замены':'Before restore',
     'Загружать готовый снимок Symbian перед вставкой карты.':'Load the Symbian snapshot before inserting the card.',
     'Автоматически 12–48 MIPS. При отключении — 42 MIPS.':'Automatic range: 12–48 MIPS. Off: 42 MIPS.',
-    'Сглаживать изображение при масштабе 2×.':'Smooth the picture at 2× screen scale.',
+    'Сглаживать края пикселей при увеличении.':'Smooth pixel edges when scaling the game.',
     'Меняй стрелками влево и вправо, шаг 5 %.':'Press Left or Right to adjust in steps of 5%.',
     'Заново подготовить Symbian для быстрого старта.':'Prepare a fresh Symbian snapshot for fast boot.',
     'Сброс и восстановление прогресса отдельной игры.':'Reset or restore progress for one game.',
@@ -340,7 +340,7 @@ class Menu:
             right(609,y+20,status,20,BLUE if enabled else '#778492')
         hints={'fastboot':'Загружать готовый снимок Symbian перед вставкой карты.',
                'dynamic_mips':'Автоматически 12–48 MIPS. При отключении — 42 MIPS.',
-               'shader':'Сглаживать изображение при масштабе 2×.',
+               'shader':'Сглаживать края пикселей при увеличении.',
                'softness':'Меняй стрелками влево и вправо, шаг 5 %.',
                'rebuild':'Заново подготовить Symbian для быстрого старта.',
                'games':'Сброс и восстановление прогресса отдельной игры.',

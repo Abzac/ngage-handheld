@@ -41,7 +41,7 @@ Menus can run at a different rate within the same game. In the *Asphalt* showroo
 | RG35XXSP, Stock OS MOD 4.0.4, supported MU1 shell | Reference hardware. Both cores and folder games were exercised on this configuration. | Available when the shell and selector match the checks in the installer. |
 | RG35XXSP, Stock OS MOD base v3.9.9 (20260522) | The same release completed first setup and drew the library with this image's ARM userspace on a PC. | The base vendor binaries checked here differ from the supported pair. |
 | RG35XXSP, factory English 64 GB image V1.1.5-260522 | Apps and the listed runtime requirements are present in the inspected image. Under QEMU on a PC, the factory ARM Python imported the GUI dependencies, loaded both libretro cores and initialized the EKA2L1 phone from sym.rom. Display, sound, physical controls and a complete game launch still need a clean-stock hardware check. | The factory shell and selector have different hashes. Use the Apps entry. |
-| Other H700 models, 16 GB edition, older images and other operating systems | Untested. The release expects the 640 × 480 SP display, input devices, writable TF-1 and Anbernic vendor paths. | Untested. |
+| Other H700 models, 16 GB edition, older images and other operating systems | Untested. Check the input devices, AArch64 runtime, writable TF-1 and Anbernic vendor paths. | Untested. |
 
 Use the tested 64 GB image layout or another supported installation with a writable ROMS partition on TF-1. Anbernic describes limitations on adding ROMs to its 16 GB edition. **Applications → Apps** is the baseline. N-Gage Menu runs its own library, calls the stock RetroArch executable directly and does not source PortMaster scripts or require a network service.
 
@@ -64,8 +64,20 @@ Windows and Linux are supported for copying the player, preparing library folder
 
 ## Other screens and handhelds
 
-The Apps UI draws a 640 × 480 layout on SDL's logical canvas. The SP display wrapper checks the physical framebuffer for exactly 640 × 480 before opening the library or launching a game. The installer also checks for a 640-pixel framebuffer width when the system reports it. The bundled frames are 640 × 480 PNGs with a 352 × 416 game window at (144, 32).
+Release 0.1.4 targets the 640 × 480 SP screen. The experimental adaptive-display build selects the largest whole-number scale that shows the complete 176 × 208 game. The bezel scales with the game. Its outer edges may extend past the display. On displays smaller than the original game, the player scales it down proportionally. The menu and controls guide always fit in full.
 
-A port to a different display must fit the frame and the RetroArch game viewport together. For example, a 720 × 720 screen could center a 720 × 540 composition with 90 pixels above and below. The SP player has no such display profile.
+| Screen | Game at default scale | Scale | Game with the full frame fitted |
+| --- | --- | --- | --- |
+| 640 × 480 | 352 × 416 | 2× | 352 × 416 (2×) |
+| 720 × 720 | 528 × 624 | 3× | 396 × 468 (2.25×) |
+| 1280 × 720 | 528 × 624 | 3× | 528 × 624 (3×) |
+| 1280 × 960 | 704 × 832 | 4× | 704 × 832 (4×) |
+| 1920 × 1080 | 880 × 1040 | 5× | 792 × 936 (4.5×) |
+
+Set `NGAGE_SCALE_MODE=fit` in the launcher environment to show the full 4:3 frame with margins. The same image files work in both modes. Smoothing remains a separate preference. Set **Edge softness** to **0%** for crisp integer pixels.
+
+RetroArch 1.22 positions the game using a centered custom viewport. The launcher reads visible framebuffer dimensions, or the SDL display mode when a framebuffer is unavailable. A porter can set `NGAGE_DISPLAY_SIZE=1280x720` in the launcher environment for a rotated panel, external output or a particular video backend. Use the actual output resolution seen by RetroArch. The 32-bit framebuffer workaround is restricted to the original 640 × 480 mode.
 
 The folder layout, game profiles and shared saves can be reused on another device. For a Linux port, check the target CPU and ABI, Python 3.10, SDL, graphics libraries, input events, RetroArch and storage paths. Another AArch64 board may be able to run the compiled cores if its libraries match. A different architecture needs target builds of the native components. The optional Stock OS tile is tied to specific Anbernic firmware. Android would also need its own frontend integration and native builds.
+
+The Linux RG353PS and ARC-S use the Rockchip RK3566 (Cortex-A55). The Linux configuration of the RG552 uses an RK3399 with two Cortex-A72 and four Cortex-A53 cores. These are candidates for a port. On either, first check the userspace ABI and load the core, then run a game with working display, input and sound. Battery life and frame rates need measurements on those devices. [RG353PS specifications](https://anbernic.com/products/rg353ps) · [ARC-S specifications](https://win.anbernic.com/product/333.html) · [RG552 specifications](https://win.anbernic.com/product/352.html)

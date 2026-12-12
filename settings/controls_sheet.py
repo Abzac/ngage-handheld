@@ -196,6 +196,7 @@ def make_pages(profile,folder,title=None,digit_layer=True):
             d.text((617,462),'←  →   Pages',font=font(16,True),fill='#c4d9d4',anchor='rm')
         name=f'keys-{i}.png'
         im.save(folder/name,compress_level=2)
-        cfg.extend([f'overlay{i}_overlay = "{name}"',f'overlay{i}_full_screen = true',f'overlay{i}_descs = 0'])
+        cfg.extend([f'overlay{i}_overlay = "{name}"',f'overlay{i}_full_screen = true',
+                    f'overlay{i}_aspect_ratio = "1.333333333"',f'overlay{i}_descs = 0'])
     (folder/'keys.cfg').write_text('\n'.join(cfg)+'\n')
     return len(pages)

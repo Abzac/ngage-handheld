@@ -98,6 +98,12 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
             assert inner.testzip() is None
             assert not any(n.lower().endswith(('.mmc','.rom','.sav')) for n in inner.namelist())
     with zipfile.ZipFile(setup/'runtime.zip') as runtime:
+        from check_display import check_display
+        display_runtime=work/'display'
+        for member in ('test.cfg','cards-exit.cfg','appearance/session.sh','appearance/display.py',
+                       'appearance/visual.cfg','appearance/frames/QD-Silver.cfg'):
+            runtime.extract(member,display_runtime)
+        check_display(display_runtime)
         assert runtime.read('library/library_scan.py')==(setup/'library_scan.py').read_bytes()
         for module in ('library_volume.py','mkdrive.py'):
             runtime.extract('library/'+module,work)

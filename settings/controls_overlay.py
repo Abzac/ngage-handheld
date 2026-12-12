@@ -27,7 +27,7 @@ def guide_config(base,folder):
     original=values(base)
     help_cfg=folder/'keys.cfg'
     options={'input_osk_overlay':str(help_cfg),'input_osk_overlay_opacity':'1.0',
-             'input_osk_overlay_auto_scale':'false',
+             'input_osk_overlay_auto_scale':'true',
              'input_menu_toggle_btn':'nul','input_enable_hotkey_btn':'8','input_hotkey_block_delay':'0',
              'stdin_cmd_enable':'true'}
     if original.get('input_overlay_enable')=='false':

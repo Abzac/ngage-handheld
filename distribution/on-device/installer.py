@@ -237,9 +237,6 @@ def import_game(title,path):
 def system_check():
     if platform.machine() not in ('aarch64','arm64') or not (VENDOR/'deep/retro/retroarch64').is_file():
         raise ValueError('This package needs RG35XXSP AArch64 RetroArch.')
-    size=Path('/sys/class/graphics/fb0/virtual_size')
-    if size.is_file() and size.read_text().strip().split(',')[0]!='640':
-        raise ValueError('This distribution requires the 640-pixel SP display.')
 
 
 def language(en,ru):
@@ -314,7 +311,8 @@ def refresh_menu_artwork():
         return
     old_app = 'b8f83b275fdd956b54b56d6494eb94c5544ab0d9df1eb1d96d52fa0093bf200b'
     old_settings = ('b9a34d0010e72f096fb9c05aa1c54971515f48964edfa07b302da08563376137',
-                    'ddf6736e1b2f936392d7b810efaa09b160308bdce9397545ce012f0ad36faafb')
+                    'ddf6736e1b2f936392d7b810efaa09b160308bdce9397545ce012f0ad36faafb',
+                    'f1bf8b7e85d83d2148eaa202046ed2aff6d536942922c339ac334a0e66a88208')
     old_icon = 'd8758cb9bfeca31ffc9426dc9a9f984f428209ed15ee1581a69123697a7ec919'
     old_manager = '07eb68878611196359b515e2e2931a26919cc3f10f484a45a044c02a2e05451c'
     manager_v012 = 'e2efcc0131f84de9cc06f7e21e19e02f7e58eff4fd12d1b6880ce2f245497c34'
@@ -390,13 +388,19 @@ def refresh_player_defaults():
     import tile_manager as tile
 
     previous = {
-        'appearance/session.sh': '493a91d789e630d9fb433fcd5abb09cfa3052b9dc3c0c5a70e169eee14d91a16',
-        'appearance/visual.cfg': '02ee30e330e8e22d01e530b1d3512bb82c59443d574451d320560e6605191e2c',
-        'settings/ports.py': '8a1d3bc3c45ca4df61e14c33c29427a507a11b64ad74f6c3f0d55d8fc6a35671',
+        'appearance/session.sh': ('493a91d789e630d9fb433fcd5abb09cfa3052b9dc3c0c5a70e169eee14d91a16',
+                                  '28320db76a6c825ca5037e6754e1b91d7a3154a5e65149b27610d2db218f7567'),
+        'appearance/visual.cfg': ('02ee30e330e8e22d01e530b1d3512bb82c59443d574451d320560e6605191e2c',),
+        'settings/ports.py': ('8a1d3bc3c45ca4df61e14c33c29427a507a11b64ad74f6c3f0d55d8fc6a35671',),
+        'appearance/shaders/N-Gage-Soft.glsl': ('69f423c3deb50faa552cd6833f9924cc8e6167451cc6c96b2bfd5a6e8ec38fc1',),
+        'settings/game_display.py': ('28ca4a5ef66c9d2372d3c278dd6ac2fd9930bfd304f3562ffd3ccc56219a5d45',),
+        'settings/controls_sheet.py': ('7712bd5d80018a2b2b0dcc56ba2d35f8165599cefd200bf1430e7b5b47b9c044',),
+        'settings/controls_overlay.py': ('46a4c1edb1d22fdfb180a6c91eb1429e5651a0e7e53dba8dfe6d009f78eef383',),
     }
     with verified_zip(HERE/'runtime.zip') as archive:
-        with archive.open('settings/gamefiles.py') as src:
-            add_missing(src,RUNTIME/'settings/gamefiles.py')
+        for name in ('settings/gamefiles.py','appearance/display.py'):
+            with archive.open(name) as src:
+                add_missing(src,RUNTIME/name)
         for frame in ('QD-Silver','QD-Copper','Classic','Neutral'):
             for suffix in ('.png','.cfg'):
                 name = 'appearance/frames/'+frame+suffix
@@ -404,8 +408,8 @@ def refresh_player_defaults():
                     add_missing(src,RUNTIME/name)
         for name,old in previous.items():
             path = RUNTIME/name
-            if tile.digest(path) == old:
-                tile.atomic(path, archive.read(name), expected=(old,), mode=stat.S_IMODE(path.stat().st_mode))
+            if tile.digest(path) in old:
+                tile.atomic(path, archive.read(name), expected=old, mode=stat.S_IMODE(path.stat().st_mode))
 
 
 def initial_setup():

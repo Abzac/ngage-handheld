@@ -21,18 +21,19 @@ if test -s "$state"; then
 fi
 {
     awk '$1 != "config_save_on_exit" && $1 != "video_shader_dir" && $1 != "overlay_directory" &&
-         $1 != "input_overlay" && $1 != "input_overlay_enable" && $1 != "video_shader_enable" {print}'          test.cfg cards-exit.cfg "$ui/visual.cfg"
+         $1 != "input_overlay" && $1 != "input_overlay_enable" && $1 != "video_shader_enable" &&
+         $1 !~ /^(video_fullscreen_[xy]|video_scale_integer|aspect_ratio_index|input_overlay_scale_landscape)$/ {print}' test.cfg cards-exit.cfg "$ui/visual.cfg"
     printf 'config_save_on_exit = "true"\n'
     [ -s "$overlay" ] || enabled=false
     printf 'overlay_directory = "%s/frames"\ninput_overlay = "%s"\ninput_overlay_enable = "%s"\n' "$ui" "$overlay" "$enabled"
     printf 'video_shader_dir = "%s/shaders"\nvideo_shader_enable = "%s"\n' "$ui" "$shader"
-    printf 'custom_viewport_x = "144"\ncustom_viewport_y = "32"\ncustom_viewport_width = "352"\ncustom_viewport_height = "416"\n'
+    python3 -B "$ui/display.py"
 } >"$state.new"
 mv "$state.new" "$state"
 if [ "$shader" = true ]; then
     preset="$ui/shaders/N-Gage-Soft.glslp"
     # Keep the saved core's softness but always render in one pass, directly
-    # to the 2x viewport. A saved intermediate pass scale is unnecessary.
+    # to the game viewport. A saved intermediate pass scale is unnecessary.
     for stored in "$PWD/home/NGVM/NGVM.glslp" "$ui/shaders/presets/NGVM/NGVM.glslp" "$PWD/home/retroarch/config/NGVM/NGVM.glslp"; do
         [ -r "$stored" ] || continue
         value=$(awk -F '=' '$1 ~ /^[[:space:]]*NGAGE_SOFTNESS[[:space:]]*$/ {
