@@ -1,4 +1,5 @@
 """Offline TF-1 game library for the RG35XXSP Apps menu."""
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -506,30 +507,48 @@ def advanced(screen,fd):
 
 
 def loading_screen(message):
-    # Screen scales this logical canvas to the display with its aspect ratio intact.
-    image = Image.new('RGBA', (640, 480), 'black')
+    image = Image.new('RGBA', (480, 480), 'black')
     cx, cy = image.width // 2, image.height // 2
-    ring = Image.new('RGB', (416, 416), 'black')
+    diameter = 336
+    ring = Image.new('RGB', (diameter * 2, diameter * 2), 'black')
     border = ImageDraw.Draw(ring)
-    border.ellipse((2, 2, 413, 413), outline='#45484a', width=4)
-    border.arc((2, 2, 413, 413), 246, 294, fill='#db5855', width=5)
-    image.paste(ring.resize((208, 208), getattr(Image, 'Resampling', Image).LANCZOS),
-                (cx - 104, cy - 104))
+    bounds = (2, 2, ring.width - 3, ring.height - 3)
+    border.ellipse(bounds, outline='#45484a', width=6)
+    border.arc(bounds, 246, 294, fill='#db5855', width=7)
+    image.paste(ring.resize((diameter, diameter), getattr(Image, 'Resampling', Image).LANCZOS),
+                (cx - diameter // 2, cy - diameter // 2))
 
     draw = ImageDraw.Draw(image)
-    face = font(24)
+    face = font(38)
     left, top, right, bottom = draw.textbbox((0, 0), message, font=face)
     text_height = bottom - top
     try:
         with Image.open(SETUP/'loading-mark.png') as mark:
-            gap = 17
+            gap = 27
             group_top = cy - (mark.height + gap + text_height) // 2
             image.paste(mark, (cx - mark.width // 2, group_top), mark)
             text_top = group_top + mark.height + gap
     except OSError:
         text_top = cy - text_height // 2
-    draw.text((cx - (left + right) // 2, text_top - top), message, font=face, fill='#e9e9e8')
+    draw.text((cx - (left + right) // 2 + 3, text_top - top + 2), message, font=face, fill='#e9e9e8')
     return image
+
+
+def present_loading(screen, message):
+    image = loading_screen(message)
+    # Fit a square to the panel's shorter side, including portrait and ultrawide
+    # displays. Only this last screen uses the square part of the menu texture.
+    area = sdl2.SDL_Rect(0, 0, image.width, image.height)
+    if sdl2.SDL_UpdateTexture(screen.texture, ctypes.byref(area),
+                              ctypes.c_char_p(image.tobytes()), image.width * 4) < 0:
+        raise RuntimeError(sdl2.SDL_GetError())
+    sdl2.SDL_RenderSetLogicalSize(screen.renderer, image.width, image.height)
+    sdl2.SDL_SetRenderDrawColor(screen.renderer, 0, 0, 0, 255)
+    # Stock OS can show an older page when SDL hands the screen to RetroArch.
+    for _ in range(3):
+        sdl2.SDL_RenderClear(screen.renderer)
+        sdl2.SDL_RenderCopy(screen.renderer, screen.texture, ctypes.byref(area), None)
+        sdl2.SDL_RenderPresent(screen.renderer)
 
 
 def read_action(model):
@@ -564,11 +583,7 @@ def read_action(model):
                                 if action in ('setup','import'):model.refresh()
                         elif action:
                             if action == 'play':
-                                # The stock display can expose an older page when SDL releases
-                                # the screen. Put the loading message on every page.
-                                loading = loading_screen(model.lang('Loading…', 'Загрузка…'))
-                                for _ in range(3):
-                                    screen.paint(loading)
+                                present_loading(screen, model.lang('Loading…', 'Загрузка…'))
                             return action
                     screen.paint(model.render())
     finally:
