@@ -64,7 +64,8 @@ def build(out):
             files['Copy to TF1/'+name]=templates.read(name)
     files['Optional tools/MMC.md']=read(HERE/'MMC.md')
     files['Compatibility.md']=read(HERE/'COMPATIBILITY.md')
-    files['Bezels.md']=read(HERE/'BEZELS.md')
+    files['README.md']=read(HERE/'offline/README.md')
+    files['BEZELS.md']=read(HERE/'BEZELS.md')
     files['Copy to TF1/Roms/APPS/N-Gage Menu.sh']=read(HERE/'on-device/library.sh')
     files['Copy to TF1/Roms/APPS/Imgs/N-Gage Menu.png']=runtime['settings/QD-transparent.png']
     files['Optional tools/Make N-Gage cards.html']=read(HERE/'card-tool.html.in').replace(b'__CARD_ENGINE__',read(HERE/'inputs/card-engine.js'))

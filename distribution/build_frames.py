@@ -1,11 +1,11 @@
 """Package the optional owner-supplied frames into a ZIP ready to extract on TF-1."""
 import argparse
 from pathlib import Path
-from build import zip_bytes
+from build import HERE, read, zip_bytes
 
 
 def build(source, output):
-    files = {}
+    files = {'BEZELS.md': read(HERE / 'BEZELS.md')}
     for frame in ('Classic', 'QD-Silver', 'QD-Copper'):
         for name in (frame + '.png', 'frames/' + frame + '.cfg'):
             data = (source / name).read_bytes()

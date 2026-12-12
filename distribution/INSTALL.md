@@ -59,4 +59,4 @@ Use a backup from your N-Gage or your previous installation. The known file is *
 | The optional tile is unavailable | The on-device shell must match the supported version. Games can be launched directly from the Apps library. |
 | Save slot appears empty | Restore the whole `<game>/C` folder while the game is closed and use the same game folder name. |
 
-On compatible Stock OS MOD builds, **Start → Install N-Gage tile** enables a second entry under **RetroArch → N-Gage**. **Remove N-Gage tile** restores the original selector. See **Compatibility.md** and **Bezels.md** in the download. The optional **MMC.md** guide and card builder are in **Optional tools**.
+On compatible Stock OS MOD builds, **Start → Install N-Gage tile** enables a second entry under **RetroArch → N-Gage**. **Remove N-Gage tile** restores the original selector. See **Compatibility.md** and **BEZELS.md** in the download. The optional **MMC.md** guide and card builder are in **Optional tools**.
