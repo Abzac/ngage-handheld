@@ -71,7 +71,7 @@ Windows and Linux are supported for copying the player, preparing library folder
 
 ## Other screens and handhelds
 
-Release 0.1.4 targets the 640 × 480 SP screen. The adaptive-display build reads the output size at launch. In the default **Automatic → Pixel Perfect** mode, it picks the largest integer scale that fits the complete 176 × 208 game. The bezel scales with the game and its outer edges can extend past the display. **Automatic → Fit Frame** keeps the entire handset visible, with margins where needed. Both modes preserve proportions. The table gives PC-checked layouts. Physical testing of the player has been limited to the RG35XXSP.
+Starting with 0.1.5, the player reads the output size at launch. In the default **Automatic → Pixel Perfect** mode, it picks the largest integer scale that fits the complete 176 × 208 game. The bezel scales with the game and its outer edges can extend past the display. **Automatic → Fit Frame** keeps the entire handset visible, with margins where needed. Both modes preserve proportions. The table gives PC-checked layouts. Physical testing of the player has been limited to the RG35XXSP.
 
 | Screen | Game at default scale | Scale | Game with the full frame fitted |
 | --- | --- | --- | --- |

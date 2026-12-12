@@ -2,7 +2,7 @@
 
 Play first-generation Nokia N-Gage games from the Apps screen. The offline player targets the Allwinner H700 and adapts the game and bezel to the display. We expect other H700 handhelds with a compatible 64-bit Linux firmware to be the closest match. The download includes two emulators, a game browser and 28 game folders with covers and controller profiles. Bring your own phone firmware and games. A Windows or Linux computer is enough to copy the files.
 
-The **Anbernic RG35XXSP (640 × 480)** is the only handheld we've tested. Other display sizes have been checked on a PC. Release 0.1.4 uses the SP layout. [Display compatibility](distribution/COMPATIBILITY.md#other-screens-and-handhelds) · [Build for another Linux handheld](distribution/BUILD.md#port-to-another-linux-handheld)
+The **Anbernic RG35XXSP (640 × 480)** is the only handheld we've tested. The player scales the menu, game and frame for other displays. We checked those layouts on a PC. [Display compatibility](distribution/COMPATIBILITY.md#other-screens-and-handhelds) · [Build for another Linux handheld](distribution/BUILD.md#port-to-another-linux-handheld)
 
 **[Download the offline player (.zip)](https://github.com/Abzac/ngage-handheld/releases/latest/download/N-Gage-RG35XXSP-offline.zip)** · [All releases](https://github.com/Abzac/ngage-handheld/releases) · [Install on your card](distribution/INSTALL.md) · [Установка по-русски](distribution/INSTALL.ru.md)
 

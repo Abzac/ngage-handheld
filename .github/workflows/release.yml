@@ -46,6 +46,8 @@ jobs:
 
             Extract the ZIP on your computer and open **INSTALL.txt** (English) or **INSTALL.ru.txt** (Russian). Supply your own game files. To update an existing installation, copy the new setup and Apps files, then run **Initial N-Gage setup** again.
 
+            N-Gage Menu shows a loading screen as a game opens. In **Start → N-Gage Settings**, choose a screen frame and select **Pixel Perfect**, **Fit Frame** or a manual scale. The original 2× layout is preserved on the RG35XXSP.
+
             Open **Start → N-Gage Settings → Game saves** to back up a title or restore a dated backup. Both cores share the phone saves. The manager backs up your current progress before restoring.
 
             Both cores use the same firmware. Download [SYM.ROM from RetroBIOS](https://github.com/Abdess/retrobios/blob/main/bios/Nokia/N-Gage/SYM.ROM) and save it as `N-Gage/sym.rom` on TF-1.

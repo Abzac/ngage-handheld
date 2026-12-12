@@ -1,5 +1,6 @@
 """Offline TF-1 game library for the RG35XXSP Apps menu."""
 import json
+import math
 import os
 from pathlib import Path
 import select
@@ -505,6 +506,22 @@ def advanced(screen,fd):
             dirty=True
 
 
+def loading_screen(message):
+    # Screen scales this logical canvas to the display with its aspect ratio intact.
+    image = Image.new('RGBA', (640, 480), 'black')
+    draw = ImageDraw.Draw(image)
+    cx, cy = image.width // 2, image.height // 2
+    for i in range(10):
+        angle = math.radians(-90 + 36 * i)
+        x = cx + round(26 * math.cos(angle))
+        y = cy - 25 + round(26 * math.sin(angle))
+        color = (32 + 11 * i, 57 + 16 * i, 52 + 15 * i)
+        draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill=color)
+    draw.text((cx, cy + 40), message, font=font(32), fill='white', stroke_width=1, anchor='mm')
+    draw.text((cx, image.height - 32), 'N-Gage', font=font(19), fill='#9cc6bc', anchor='mm')
+    return image
+
+
 def read_action(model):
     screen=Screen()
     fd=input_device()
@@ -538,11 +555,10 @@ def read_action(model):
                         elif action:
                             if action == 'play':
                                 # The stock display can expose an older page when SDL releases
-                                # the screen. Present black on every page before the handoff.
-                                sdl2.SDL_SetRenderDrawColor(screen.renderer, 0, 0, 0, 255)
+                                # the screen. Put the loading message on every page.
+                                loading = loading_screen(model.lang('Loading…', 'Загрузка…'))
                                 for _ in range(3):
-                                    sdl2.SDL_RenderClear(screen.renderer)
-                                    sdl2.SDL_RenderPresent(screen.renderer)
+                                    screen.paint(loading)
                             return action
                     screen.paint(model.render())
     finally:
