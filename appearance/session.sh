@@ -1,11 +1,11 @@
 #!/bin/sh
 # Build a fresh isolated RetroArch configuration from the latest private display choice.
 set -eu
-cd /mnt/mmc/N-Gage
+cd "$(dirname "$0")/.."
 test -f .ngvm-test
 ui="$PWD/appearance"
 state="$ui/session.cfg"
-overlay="$ui/frames/Neutral.cfg"
+overlay="$ui/frames/QD-Silver.cfg"
 enabled=true
 shader=true
 get_value() {
@@ -15,7 +15,7 @@ if test -s "$state"; then
     last=$(get_value input_overlay)
     # This firmware shortens paths below / to ~/ when it saves a config.
     case "$last" in '~'/mnt/*) last=${last#?};; esac
-    case "$last" in "$ui/frames/Neutral.cfg"|"$ui/frames/QD-Silver.cfg"|"$ui/frames/QD-Copper.cfg"|"$ui/frames/Classic.cfg") overlay="$last";; esac
+    case "$last" in /*.cfg) [ ! -f "$last" ] || overlay="$last";; esac
     case "$(get_value input_overlay_enable)" in false) enabled=false;; esac
     case "$(get_value video_shader_enable)" in false) shader=false;; esac
 fi

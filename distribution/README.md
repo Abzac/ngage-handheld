@@ -7,7 +7,7 @@ Download **N-Gage-RG35XXSP-offline.zip** from the project's Releases page. Both 
 | Guide | When to use it |
 | --- | --- |
 | [COMPATIBILITY.md](COMPATIBILITY.md) | Check the tested Stock OS and Stock OS MOD versions and availability of the optional RetroArch tile. |
-| [BEZELS.md](BEZELS.md) | Install the three frames from `N-Gage-optional-branded-frames.zip`. The main player already includes the shader and the Neutral frame. |
+| [BEZELS.md](BEZELS.md) | Choose among the four included frames and adjust smoothing. QD Silver is the initial frame. |
 | [MMC.md](MMC.md) | Build an MMC image if you prefer one to a game folder. |
 | [BUILD.md](BUILD.md) | Rebuild the release ZIP or the emulator binaries. |
 

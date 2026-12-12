@@ -21,7 +21,7 @@ def selected_card(selection, root=ROOT):
     return game
 
 
-def main(selection, engine='ngvm'):
+def main(selection, engine='eka2l1'):
     if engine not in ('ngvm', 'eka2l1'):
         raise SystemExit('Unknown N-Gage core')
     if not (ROOT/'.ngvm-test').is_file():

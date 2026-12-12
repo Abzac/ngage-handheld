@@ -42,8 +42,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
           PLAYER_NOTES: |
-            Download **N-Gage-RG35XXSP-offline.zip** under **Assets**. It includes N-Gage Menu, both emulator cores and game folders with covers and controls.
+            Download **N-Gage-RG35XXSP-offline.zip** under **Assets**. It includes N-Gage Menu, both emulator cores, four display frames and game folders with covers and controls. New games start with EKA2L1. QD Silver is the initial frame.
 
-            Extract the ZIP on your computer and open **INSTALL.txt** (English) or **INSTALL.ru.txt** (Russian). You will need your own Nokia firmware and game files.
+            Extract the ZIP on your computer and open **INSTALL.txt** (English) or **INSTALL.ru.txt** (Russian). Supply your own game files. To update an existing installation, copy the new setup and Apps files, then run **Initial N-Gage setup** again.
+
+            Both cores use the same firmware. Download [SYM.ROM from RetroBIOS](https://github.com/Abdess/retrobios/blob/main/bios/Nokia/N-Gage/SYM.ROM) and save it as `N-Gage/sym.rom` on TF-1.
         run: |
           gh release create "$RELEASE_TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "N-Gage for RG35XXSP $RELEASE_TAG" --notes "$PLAYER_NOTES" --generate-notes

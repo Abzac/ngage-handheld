@@ -110,7 +110,7 @@ class Library:
         atomic_write(PREFS,json.dumps(self.prefs,ensure_ascii=False))
 
     def engine(self):
-        return self.prefs.get('cores',{}).get(self.card.name,self.prefs.get('cores',{}).get(game_title(self.card)+'.mmc','ngvm')) if self.card else 'ngvm'
+        return self.prefs.get('cores',{}).get(self.card.name,self.prefs.get('cores',{}).get(game_title(self.card)+'.mmc','eka2l1')) if self.card else 'eka2l1'
 
     def handle(self,key):
         if self.page=='games' and key in (*NAV,'SELECT','START','M'):self.scroll_card=None

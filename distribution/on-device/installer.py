@@ -307,7 +307,7 @@ def repair_cpp_runtime():
 
 
 def refresh_menu_artwork():
-    """Update artwork from the previous public release, preserving custom installations."""
+    """Upgrade recognized public menu kits, including an enabled tile and its verified selector."""
     import tile_manager as tile
 
     if not (RUNTIME/MARKER).is_file():
@@ -316,6 +316,9 @@ def refresh_menu_artwork():
     old_settings = 'b9a34d0010e72f096fb9c05aa1c54971515f48964edfa07b302da08563376137'
     old_icon = 'd8758cb9bfeca31ffc9426dc9a9f984f428209ed15ee1581a69123697a7ec919'
     old_manager = '07eb68878611196359b515e2e2931a26919cc3f10f484a45a044c02a2e05451c'
+    manager_v012 = 'e2efcc0131f84de9cc06f7e21e19e02f7e58eff4fd12d1b6880ce2f245497c34'
+    old_menu = 'afc75d12be93d4ec96de795462cc9ebc744577aacea8f0b0cc8c268fe436ea3a'
+    old_route = 'edd98b136e1520cab28880969fe70d92e882f702c165ec47c551df45fb4699c3'
     settings = (HERE/'ui/menu.py').read_bytes()
     app = RUNTIME/'settings/QD-transparent.png'
     if tile.digest(app) == old_app:
@@ -334,42 +337,72 @@ def refresh_menu_artwork():
     if not isinstance(files, dict) or files.get('ngage.png') not in (old_icon, tile.ICON_SHA):
         return
     with verified_zip(HERE/'menu.zip') as archive:
-        updates = {'ngage.png': (old_icon, archive.read('ngage.png')),
-                   'manage.py': (old_manager, archive.read('manage.py')),
-                   'settings.py': (old_settings, settings)}
-        fixed = {name: tile.sha(archive.read(name)) for name in ('start.sh','route.py','shortcuts.py')}
-    fixed.update({'dmenu_ln.stock': tile.SELECTOR_SHA, 'menu.bin': tile.MENU_SHA,
+        if tile.digest(KIT/'menu.bin') == tile.MENU_SHA:
+            menu = (KIT/'menu.bin').read_bytes()
+        elif tile.digest(KIT/'menu.bin') == old_menu and tile.digest(tile.STOCK) == tile.STOCK_SHA:
+            menu = materialize(tile.STOCK.read_bytes(), archive.read('menu.json.gz'))
+        else:
+            return
+        updates = {'ngage.png': ((old_icon,), archive.read('ngage.png')),
+                   'manage.py': ((old_manager,manager_v012), archive.read('manage.py')),
+                   'menu.bin': ((old_menu,), menu),
+                   'route.py': ((old_route,), archive.read('route.py')),
+                   'settings.py': ((old_settings,), settings)}
+        fixed = {name: tile.sha(archive.read(name)) for name in ('start.sh','shortcuts.py')}
+    fixed.update({'dmenu_ln.stock': tile.SELECTOR_SHA,
                   'stock-menu.bin': tile.STOCK_REFRESH_SHA})
     if set(files) != set(fixed) | set(updates) or any(
             files[name] != expected or tile.digest(KIT/name) != expected for name,expected in fixed.items()):
         return
     updated = files.copy()
     for name,(previous,data) in updates.items():
-        accepted = (previous,tile.sha(data))
+        accepted = (*previous,tile.sha(data))
         if files[name] not in accepted or tile.digest(KIT/name) not in accepted:
             return
-        updated[name] = accepted[1]
+        updated[name] = accepted[-1]
 
     # Both selectors fall back to stock if interrupted between the icon and hook writes.
     original = (KIT/'dmenu_ln.stock').read_bytes()
-    previous_hook = tile.sha(tile.patched_selector(original, {**updated, 'ngage.png':old_icon}))
+    prior = {**updated, 'menu.bin':old_menu, 'route.py':old_route}
+    previous_hooks = tuple(tile.sha(tile.patched_selector(original, {**prior, 'ngage.png':icon}))
+                           for icon in (old_icon,tile.ICON_SHA))
     new_hook = tile.patched_selector(original, updated)
     current_hook = tile.digest(tile.SELECTOR)
-    if current_hook not in (tile.SELECTOR_SHA, previous_hook, tile.sha(new_hook)):
+    if current_hook not in (tile.SELECTOR_SHA, *previous_hooks, tile.sha(new_hook)):
         return
     if tile.ICON.is_symlink() or (tile.ICON.exists() and tile.digest(tile.ICON) not in (old_icon,tile.ICON_SHA)):
         return
     for name,(previous,data) in updates.items():
-        tile.atomic(KIT/name, data, expected=(previous,updated[name]), mode=stat.S_IMODE((KIT/name).stat().st_mode))
+        tile.atomic(KIT/name, data, expected=(*previous,updated[name]), mode=stat.S_IMODE((KIT/name).stat().st_mode))
     if files != updated:
         tile.atomic(manifest, json.dumps(updated).encode(), expected=(tile.sha(original_manifest),),
                     mode=stat.S_IMODE(manifest.stat().st_mode))
-    for path,previous,data in ((tile.ICON,old_icon,updates['ngage.png'][1]),
-                               (tile.SELECTOR,previous_hook,new_hook)):
-        if tile.digest(path) == previous:
+    for path,accepted,data in ((tile.ICON,(old_icon,),updates['ngage.png'][1]),
+                               (tile.SELECTOR,previous_hooks,new_hook)):
+        if tile.digest(path) in accepted:
             info = path.stat()
-            tile.atomic(path, data, expected=(previous,), owner=(info.st_uid, info.st_gid),
+            tile.atomic(path, data, expected=accepted, owner=(info.st_uid, info.st_gid),
                         mode=stat.S_IMODE(info.st_mode))
+
+
+def refresh_player_defaults():
+    import tile_manager as tile
+
+    previous = {
+        'appearance/session.sh': '493a91d789e630d9fb433fcd5abb09cfa3052b9dc3c0c5a70e169eee14d91a16',
+        'appearance/visual.cfg': '02ee30e330e8e22d01e530b1d3512bb82c59443d574451d320560e6605191e2c',
+        'settings/ports.py': '8a1d3bc3c45ca4df61e14c33c29427a507a11b64ad74f6c3f0d55d8fc6a35671',
+    }
+    with verified_zip(HERE/'runtime.zip') as archive:
+        for frame in ('QD-Silver','QD-Copper','Classic','Neutral'):
+            for suffix in ('.png','.cfg'):
+                name = 'appearance/frames/'+frame+suffix
+                with archive.open(name) as src:
+                    add_missing(src,RUNTIME/name)
+        for name,old in previous.items():
+            path = RUNTIME/name
+            if tile.digest(path) == old:
+                tile.atomic(path, archive.read(name), expected=(old,), mode=stat.S_IMODE(path.stat().st_mode))
 
 
 def initial_setup():
@@ -401,6 +434,7 @@ def initial_setup():
                 raise ValueError(language('The existing EKA2L1 phone profile is incomplete. Your files were kept.',
                                           'Существующий профиль EKA2L1 неполон. Ваши файлы сохранены.'))
             repair_cpp_runtime()
+            refresh_player_defaults()
             refresh_menu_artwork()
         for folder in (HERE/'Games',LIBRARY/'Keys',LIBRARY/'Imgs'):folder.mkdir(parents=True,exist_ok=True)
         return inventory()

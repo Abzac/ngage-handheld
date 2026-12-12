@@ -75,8 +75,10 @@ def build(out, cores=None):
     payload['Games/PUT GAMES HERE.txt']=b'One folder, ZIP or MMC per game. See INSTALL.txt or INSTALL.ru.txt in the player download.'
     files={SETUP+n:b for n,b in payload.items()}
     files['Copy to TF1/N-Gage/PUT SYM.ROM HERE.txt']=(
-        b'Put your Nokia N-Gage firmware beside this note and name it sym.rom.\n'
-        b'Find the reference file or learn how to dump your phone in the game catalog:\n'
+        b'Both cores use the same N-Gage firmware. Save it beside this note as sym.rom.\n'
+        b'Download SYM.ROM from RetroBIOS (use Download raw file):\n'
+        b'https://github.com/Abdess/retrobios/blob/main/bios/Nokia/N-Gage/SYM.ROM\n'
+        b'To dump your own phone or check the expected file, see the catalog:\n'
         b'https://github.com/Abzac/ngage-catalog#firmware-and-game-files\n'
     )
     for _,title,assets in folders:

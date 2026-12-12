@@ -2,7 +2,7 @@
 
 [Русский](Handheld.ru.md) · [First installation](distribution/INSTALL.md)
 
-Open **Applications → Apps → TF-1 → N-Gage Menu**. The optional **RetroArch → N-Gage** tile also opens the game library on compatible firmware. Highlight a game and press **A** to play. Press **Y** to choose its emulator. New games default to NGVM.
+Open **Applications → Apps → TF-1 → N-Gage Menu**. The optional **RetroArch → N-Gage** tile also opens the game library on compatible firmware. Highlight a game and press **A** to play. Press **Y** to choose its emulator. New games default to EKA2L1. NGVM is available for each game.
 
 | Action | Controls |
 | --- | --- |

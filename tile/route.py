@@ -9,20 +9,22 @@ LIBRARY = Path('/mnt/mmc/Roms/N-Gage')
 LAUNCHER = '/mnt/mmc/N-Gage/settings/ports.py'
 VENDOR = '/mnt/mod/ctrl/RA_launch.sh'
 
-def selected_engine(card, choices):
+def selected_engine(card, choices, fallback='eka2l1'):
     # MU1 saves the native Y choice in a newline-terminated record. The
     # fixed-size file can contain padding after the final newline.
-    prefix = b'N-Gage:' + os.fsencode(card.name) + b':'
     try:
         rows = choices.read_bytes().split(b'\n')[:-1]
     except FileNotFoundError:
-        return 'ngvm'
-    for row in reversed(rows):
-        if row.startswith(prefix):
-            fields = row[len(prefix):].rstrip(b'\r').split(b':')
-            if len(fields) == 3 and fields[-1] in (b'0', b'1'):
-                return 'eka2l1' if fields[-1] == b'1' else 'ngvm'
-    return 'ngvm'
+        return fallback
+    names = (card.name,) if card.suffix.lower() == '.mmc' else (card.name, card.name+'.mmc')
+    for name in names:
+        prefix = b'N-Gage:' + os.fsencode(name) + b':'
+        for row in reversed(rows):
+            if row.startswith(prefix):
+                fields = row[len(prefix):].rstrip(b'\r').split(b':')
+                if len(fields) == 3 and fields[-1] in (b'0', b'1'):
+                    return 'eka2l1' if fields[-1] == b'1' else 'ngvm'
+    return fallback
 
 def redirect(data, choices=Path('/mnt/data/misc/.setcore')):
     if b'/mnt/mmc/Roms/N-Gage/' not in data:
@@ -34,16 +36,15 @@ def redirect(data, choices=Path('/mnt/data/misc/.setcore')):
     if len(lines) != 2 or lines[0] != ['cd', '/mnt/vendor/deep/retro/']:
         return None
     cmd = lines[1]
-    engines = {'ngvm_quick.so':'ngvm','NGVM_libretro.so':'ngvm','EKA2L1_libretro.so':'eka2l1','(null)':None}
+    engines = {'ngvm_quick.so':None,'NGVM_libretro.so':'ngvm','EKA2L1_libretro.so':'eka2l1','(null)':None}
     if len(cmd) != 3 or cmd[0] != VENDOR or cmd[1] not in engines:
         return None
     card = Path(cmd[2])
     if card.parent != LIBRARY or not (card.is_dir() or card.suffix.lower() == '.mmc'):
         return None
     args = ['exec','/usr/bin/python3',LAUNCHER,str(card)]
-    engine = engines[cmd[1]] or selected_engine(card, choices)
-    if engine != 'ngvm':
-        args.append(engine)
+    engine = selected_engine(card, choices, engines[cmd[1]] or 'eka2l1')
+    args.append(engine)
     return os.fsencode(shlex.join(args)+'\n')
 
 def route(path):

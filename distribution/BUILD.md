@@ -32,9 +32,9 @@ See `distribution/notices/` for bundled component notices. The packaging workflo
 
 Push the catalog and the three forks first, keeping their commit history. Publish the handheld repository and tag the player last. Short repository names in `revisions.json` resolve under the handheld repository owner. A full `owner/repository` selects a different owner. Pushing a commit to a new remote preserves its ID. Update the manifest when selecting a different commit or publishing rewritten history. For a catalog-only update, change its one revision and run the player workflow.
 
-## Optional artwork
+## Display artwork
 
-On a computer, run `python distribution/build_frames.py /path/to/art dist/N-Gage-optional-branded-frames.zip`. The art directory contains Classic.png, QD-Silver.png, QD-Copper.png and matching .cfg files under frames/. To use the manual **Package optional display frames** workflow, set repository variables FRAMES_REPOSITORY (owner/name) and FRAMES_REVISION (full commit) for an artwork checkout with this layout. A private checkout needs a read-only FRAMES_READ_TOKEN secret. This produces a workflow artifact for the maintainer. The normal player build has no artwork dependency.
+The player build copies the PNGs and matching presets from `appearance/frames/` into the offline runtime. For a separate, optional pack of owner-supplied artwork, run `python distribution/build_frames.py /path/to/art dist/N-Gage-optional-branded-frames.zip`. The art directory contains Classic.png, QD-Silver.png, QD-Copper.png and matching .cfg files under frames/. To use the manual **Package optional display frames** workflow, set repository variables FRAMES_REPOSITORY (owner/name) and FRAMES_REVISION (full commit) for an artwork checkout with this layout. A private checkout needs a read-only FRAMES_READ_TOKEN secret. This produces a workflow artifact for the maintainer. The normal player build has no artwork dependency.
 
 ## Planned
 

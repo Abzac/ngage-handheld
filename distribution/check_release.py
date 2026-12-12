@@ -71,7 +71,13 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
         for module in ('library_volume.py','mkdrive.py'):
             runtime.extract('library/'+module,work)
         assert 'settings/N-Gage-Settings.sh' not in runtime.namelist()
-        assert 'appearance/frames/Neutral.png' in runtime.namelist()
+        for frame in ('QD-Silver','QD-Copper','Classic','Neutral'):
+            prefix = 'appearance/frames/'+frame
+            assert f'overlay0_overlay = "{frame}.png"'.encode() in runtime.read(prefix+'.cfg')
+            png = runtime.read(prefix+'.png')
+            assert png.startswith(b'\x89PNG\r\n\x1a\n') and png[16:24] == bytes.fromhex('00000280000001e0')
+        assert b'overlay="$ui/frames/QD-Silver.cfg"' in runtime.read('appearance/session.sh')
+        assert b'Abdess/retrobios/blob/main/bios/Nokia/N-Gage/SYM.ROM' in (setup.parent/'PUT SYM.ROM HERE.txt').read_bytes()
         for suffix in ('glsl', 'glslp'):
             assert runtime.read('appearance/shaders/N-Gage-Soft.' + suffix)
         assert 'library/paged_card.py' in runtime.namelist()

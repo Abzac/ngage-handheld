@@ -14,18 +14,34 @@ Explore first-generation games through screenshots and control guides, or downlo
 
 We expect any first-generation N-Gage game to run on the RG35XXSP with a complete copy of its game card and the library versions it needs. Copy the card contents into `Roms/N-Gage/<game>/E/` and keep the original layout, including any `System/Libs/` and `System/Programs/` directories and any DLLs beside the game's `.app`. [Games tested on the SP](distribution/COMPATIBILITY.md#games-tested-on-the-rg35xxsp)
 
-Games start with **NGVM** by default. **EKA2L1 often delivers higher frame rates in our SP tests** and is worth trying first for demanding 3D games. In the first tunnel in *Ashen*, EKA2L1 reached **14.9 FPS** compared with **9.5 FPS** on NGVM, a 56% gain. To switch, highlight the game in N-Gage Menu and press **Y**. The menu remembers your choice for that title.
+Games start with **EKA2L1** by default. In the first tunnel in *Ashen*, EKA2L1 reached **14.9 FPS** compared with **9.5 FPS** on NGVM. **NGVM** is a good alternative for *Rayman 3*. At the start of the first level it reached **21.1 FPS** compared with **19.3 FPS** on EKA2L1. Press **Y** on a game to choose its core. The menu remembers your choice for that title.
 
 On the Allwinner H700, expect roughly **15–20 FPS** during play, with lighter scenes approaching 25 FPS. Every game we've played on the SP so far has felt playable. That pace feels familiar from the original N-Gage, though we haven't measured the same scenes on the phone.
 
 In *Asphalt: Urban GT*, both cores averaged about **20 FPS** during the first 24 seconds of the Miami race. [Scene-by-scene measurements](distribution/COMPATIBILITY.md#gameplay-performance)
 
+| Rayman 3 · the bridge | Asphalt: Urban GT · Miami at 126 km/h |
+| --- | --- |
+| ![Rayman standing on the bridge in the first level](docs/images/rayman-bridge.png) | ![The car racing through Miami on lap one](docs/images/asphalt-miami.png) |
+
+Both game frames were captured on the RG35XXSP and are shown here with the included **QD Silver** frame.
+
 ## Quick start
 
-1. Extract **N-Gage-RG35XXSP-offline.zip**. Copy the contents of **Copy to TF1** to the card partition that already contains **Roms**. Place your **sym.rom** in **N-Gage/**. Put each game's card files in `Roms/N-Gage/<game>/E/`. For example, Rayman should have `Roms/N-Gage/Rayman 3/E/System/Apps/RAYMAN3/RAYMAN3.APP`.
+1. Extract **N-Gage-RG35XXSP-offline.zip**. Copy the contents of **Copy to TF1** to the card partition that already contains **Roms**. Save the [reference firmware from RetroBIOS](https://github.com/Abdess/retrobios/blob/main/bios/Nokia/N-Gage/SYM.ROM) or your own matching dump as **N-Gage/sym.rom**. Put each game's card files in `Roms/N-Gage/<game>/E/`. For example, Rayman should have `Roms/N-Gage/Rayman 3/E/System/Apps/RAYMAN3/RAYMAN3.APP`.
 2. On the console open **Applications → Apps → TF-1 → N-Gage Menu**, press **A** at **Initial N-Gage setup**, return to the library and press **A** on a game.
 
 After playing, back up `saves_RA/Roms/N-Gage/<game>/C/` for the shared phone save. For a full transfer copy both `saves_RA/Roms/N-Gage/` and `Roms/N-Gage/`. Keep the game folder names. See the [backup and controls guide](Handheld.md).
+
+## Menu and display settings
+
+Highlight a game and press **A** to play. **Y** selects its core, **Select** switches between the grid and list, and **Start → N-Gage Settings** opens the settings shown below.
+
+![N-Gage Settings with Edge softness selected at 85 percent](docs/images/menu-settings.png)
+
+- **Change the frame.** During a game, press **M** to open RetroArch. From its main menu, open **Settings → On-Screen Display → On-Screen Overlay → Overlay Preset**. In `N-Gage/appearance/frames/`, choose **QD-Silver.cfg** (the default), **Classic.cfg**, **QD-Copper.cfg**, or **Neutral.cfg**. Turn off **Display Overlay** to hide the frame. Exit the game normally to remember the selection.
+- **Adjust smoothing.** In **N-Gage Settings**, highlight **Edge softness** and press **Left / Right** to change it in 5% steps. The setting is shared by both cores. **0%** gives the sharpest pixels, **100%** the softest edges, and **85%** is the default.
+- **Preview smoothing during play.** Press **M → Quick Menu → Shaders → Shader Parameters → Edge Softness (%)**. To keep the value, use **Shaders → Save Preset → Save Core Preset** before closing the game.
 
 ## Controller mappings
 
@@ -71,7 +87,7 @@ The hardware reference is the 640 × 480 RG35XXSP (Allwinner H700) on Stock OS M
 | **ngage-handheld** | The player ZIP, Apps launcher, optional platform tile, display settings, shared save paths and release build. |
 | [ngage-catalog](../../../ngage-catalog) | Bilingual game guide, screenshots, downloadable game folders, controller profiles and card recipes. |
 | [ngvm-libretro](../../../ngvm-libretro) | Native NGVM core, on-demand card reads, shared phone storage, Fast Boot, audio and timing improvements. |
-| [eka2l1-libretro](../../../eka2l1-libretro) | Alternative Symbian core and the H700 frontend and worker for input, graphics, shared saves and application exit. |
+| [eka2l1-libretro](../../../eka2l1-libretro) | Default Symbian core and the H700 frontend and worker for input, graphics, shared saves and application exit. |
 | [unicorn](../../../unicorn) | ARM CPU emulation used by NGVM, tuned for the H700. |
 
 The catalog owns the copyable Roms/N-Gage game folders. GitHub Actions checks out the exact catalog revision listed in [the component manifest](distribution/revisions.json) and packages them with the player. The release uses the tested binaries; the manual H700 rebuild workflow produces a separate candidate for testing.
