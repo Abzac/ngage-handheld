@@ -1,6 +1,5 @@
 """Build the offline player ZIP and SHA-256 list. Standard-library Python 3.9+."""
 import argparse
-import ast
 import hashlib
 import io
 import json
@@ -67,9 +66,7 @@ def build(out, cores=None):
     payload['checksums.json']=json.dumps({n:hashlib.sha256(b).hexdigest() for n,b in bundles.items()},sort_keys=True).encode()
     for name in ('installer.py','wizard.py','seed.py','library.py','gamefiles.py'):
         payload[name]=read(HERE/'on-device'/name)
-    tree=ast.parse(menu['manage.py'])
-    hashes={n.targets[0].id:ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id in ('STOCK_SHA','SELECTOR_SHA')}
-    payload['tile_hashes.py']=''.join(f'{k}={v!r}\n' for k,v in hashes.items()).encode()
+    payload['tile_manager.py']=menu['manage.py']
     for name in ('menu','control','save_layout'):
         payload['ui/'+name+'.py']=runtime['settings/'+name+'.py']
     payload['library_scan.py']=runtime['library/library_scan.py']

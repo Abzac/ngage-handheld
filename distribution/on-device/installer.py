@@ -83,7 +83,7 @@ def first_install(temp, rom):
     selector = VENDOR/'ctrl/dmenu_ln'
     compatible = False
     if original.is_file() and selector.is_file() and (VENDOR/'muos1.ini').is_file():
-        from tile_hashes import STOCK_SHA, SELECTOR_SHA
+        from tile_manager import STOCK_SHA, SELECTOR_SHA
         compatible = sha(original)==STOCK_SHA and sha(selector)==SELECTOR_SHA
     if compatible:
         stock = original.read_bytes()
@@ -111,7 +111,7 @@ def first_install(temp, rom):
         subprocess.run([sys.executable,str(HERE/'seed.py'),str(eka/'eka2l1_libretro.so'),str(system)],
                        cwd=runtime/'tmp',env=env,stdout=log,stderr=log,check=True)
     if not (system/'eka2l1/devices.yml').is_file() or not (system/'eka2l1/drives/z').is_dir():
-        raise ValueError('EKA2L1 could not initialize the supplied Nokia firmware')
+        raise ValueError('EKA2L1 could not initialize the supplied N-Gage firmware')
     (firmware/'sym.rom').unlink()
     # Optional EKA resource and patch directories may be empty in a fresh profile.
     for n in ('resources','patch'):
@@ -250,8 +250,8 @@ def rom_source():
     for path in (RUNTIME/'sym.rom',HERE/'System/sym.rom'):
         if path.is_file() and path.stat().st_size==18612224 and hashlib.md5(path.read_bytes()).hexdigest()==ROM_HASH:
             return path
-    raise ValueError(language('Put your original Nokia N-Gage firmware file sym.rom in N-Gage on the card. Both emulators need it to run the phone OS.',
-                              'Положите файл прошивки Nokia N-Gage sym.rom в N-Gage на карте. Он нужен обоим эмуляторам для запуска ОС телефона.'))
+    raise ValueError(language('Put your original N-Gage firmware file sym.rom in N-Gage on the card. Both emulators need it to run the phone OS.',
+                              'Положите файл прошивки N-Gage sym.rom в N-Gage на карте. Он нужен обоим эмуляторам для запуска ОС телефона.'))
 
 
 @contextlib.contextmanager
@@ -306,6 +306,72 @@ def repair_cpp_runtime():
             os.replace(staged,dest)
 
 
+def refresh_menu_artwork():
+    """Update artwork from the previous public release, preserving custom installations."""
+    import tile_manager as tile
+
+    if not (RUNTIME/MARKER).is_file():
+        return
+    old_app = 'b8f83b275fdd956b54b56d6494eb94c5544ab0d9df1eb1d96d52fa0093bf200b'
+    old_settings = 'b9a34d0010e72f096fb9c05aa1c54971515f48964edfa07b302da08563376137'
+    old_icon = 'd8758cb9bfeca31ffc9426dc9a9f984f428209ed15ee1581a69123697a7ec919'
+    old_manager = '07eb68878611196359b515e2e2931a26919cc3f10f484a45a044c02a2e05451c'
+    settings = (HERE/'ui/menu.py').read_bytes()
+    app = RUNTIME/'settings/QD-transparent.png'
+    if tile.digest(app) == old_app:
+        with verified_zip(HERE/'runtime.zip') as archive:
+            tile.atomic(app, archive.read('settings/QD-transparent.png'), expected=(old_app,),
+                        mode=stat.S_IMODE(app.stat().st_mode))
+    if tile.digest(RUNTIME/'settings/menu.py') == old_settings:
+        tile.atomic(RUNTIME/'settings/menu.py', settings, expected=(old_settings,),
+                    mode=stat.S_IMODE((RUNTIME/'settings/menu.py').stat().st_mode))
+
+    manifest = KIT/'files.json'
+    if not (KIT/MARKER).is_file() or not tile.digest(manifest):
+        return
+    original_manifest = manifest.read_bytes()
+    files = json.loads(original_manifest)
+    if not isinstance(files, dict) or files.get('ngage.png') not in (old_icon, tile.ICON_SHA):
+        return
+    with verified_zip(HERE/'menu.zip') as archive:
+        updates = {'ngage.png': (old_icon, archive.read('ngage.png')),
+                   'manage.py': (old_manager, archive.read('manage.py')),
+                   'settings.py': (old_settings, settings)}
+        fixed = {name: tile.sha(archive.read(name)) for name in ('start.sh','route.py','shortcuts.py')}
+    fixed.update({'dmenu_ln.stock': tile.SELECTOR_SHA, 'menu.bin': tile.MENU_SHA,
+                  'stock-menu.bin': tile.STOCK_REFRESH_SHA})
+    if set(files) != set(fixed) | set(updates) or any(
+            files[name] != expected or tile.digest(KIT/name) != expected for name,expected in fixed.items()):
+        return
+    updated = files.copy()
+    for name,(previous,data) in updates.items():
+        accepted = (previous,tile.sha(data))
+        if files[name] not in accepted or tile.digest(KIT/name) not in accepted:
+            return
+        updated[name] = accepted[1]
+
+    # Both selectors fall back to stock if interrupted between the icon and hook writes.
+    original = (KIT/'dmenu_ln.stock').read_bytes()
+    previous_hook = tile.sha(tile.patched_selector(original, {**updated, 'ngage.png':old_icon}))
+    new_hook = tile.patched_selector(original, updated)
+    current_hook = tile.digest(tile.SELECTOR)
+    if current_hook not in (tile.SELECTOR_SHA, previous_hook, tile.sha(new_hook)):
+        return
+    if tile.ICON.is_symlink() or (tile.ICON.exists() and tile.digest(tile.ICON) not in (old_icon,tile.ICON_SHA)):
+        return
+    for name,(previous,data) in updates.items():
+        tile.atomic(KIT/name, data, expected=(previous,updated[name]), mode=stat.S_IMODE((KIT/name).stat().st_mode))
+    if files != updated:
+        tile.atomic(manifest, json.dumps(updated).encode(), expected=(tile.sha(original_manifest),),
+                    mode=stat.S_IMODE(manifest.stat().st_mode))
+    for path,previous,data in ((tile.ICON,old_icon,updates['ngage.png'][1]),
+                               (tile.SELECTOR,previous_hook,new_hook)):
+        if tile.digest(path) == previous:
+            info = path.stat()
+            tile.atomic(path, data, expected=(previous,), owner=(info.st_uid, info.st_gid),
+                        mode=stat.S_IMODE(info.st_mode))
+
+
 def initial_setup():
     with setup_lock():
         system_check()
@@ -335,6 +401,7 @@ def initial_setup():
                 raise ValueError(language('The existing EKA2L1 phone profile is incomplete. Your files were kept.',
                                           'Существующий профиль EKA2L1 неполон. Ваши файлы сохранены.'))
             repair_cpp_runtime()
+            refresh_menu_artwork()
         for folder in (HERE/'Games',LIBRARY/'Keys',LIBRARY/'Imgs'):folder.mkdir(parents=True,exist_ok=True)
         return inventory()
 

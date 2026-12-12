@@ -103,7 +103,7 @@ def run_wizard(action: str, screen: Screen, fd: int):
             if state!=('installed' if enabling else 'absent'):raise ValueError(state)
             draw(title,t('Done. Exit Apps to see the change.','Готово. Выйдите из Apps, чтобы увидеть изменение.'),back);button();return
         draw(t('Initial N-Gage setup','Начальная настройка N-Gage'),
-             t('Set up the two emulators and the game library. Existing cores, games and saves are kept. Both emulators need Nokia phone firmware. On a new card put sym.rom here:',
+             t('Set up the two emulators and the game library. Existing cores, games and saves are kept. Both emulators need N-Gage firmware. On a new card put sym.rom here:',
                'Подготовить два эмулятора и библиотеку игр. Установленные ядра, игры и сохранения останутся. Для запуска ОС телефона нужна прошивка sym.rom. На новой карте положите её сюда:')+'\nN-Gage/sym.rom',
              t('A  Run setup      B  Later','A  Настроить      B  Позже'))
         if button()!=304:

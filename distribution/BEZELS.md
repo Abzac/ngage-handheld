@@ -1,6 +1,6 @@
 # Install the optional N-Gage display frames
 
-The main player includes the Neutral frame and the Edge Softness shader. Download **N-Gage-optional-branded-frames.zip** if you want the Classic, QD Silver or QD Copper frame.
+The main player includes the Neutral frame and the Edge Softness shader. Download [N-Gage-optional-branded-frames.zip](https://raw.githubusercontent.com/Abzac/ngage-catalog/main/bezels/N-Gage-optional-branded-frames.zip) if you want the Classic, QD Silver or QD Copper frame.
 
 1. Complete **Initial N-Gage setup** on the SP. Shut it down, then open the TF-1 games partition on your computer. Its root contains the **N-Gage** and **Roms** folders.
 2. Extract the custom-frame ZIP on your computer. Copy its **N-Gage** folder to the **root of that partition** and merge it with the existing **N-Gage** folder. To check the result, look for `N-Gage/appearance/QD-Silver.png` and `N-Gage/appearance/frames/QD-Silver.cfg` on TF-1.

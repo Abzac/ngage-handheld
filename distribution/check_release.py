@@ -20,6 +20,13 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
     setup=work/'Copy to TF1/N-Gage/Setup'
     assert b'/mnt/mmc/N-Gage/Setup' in (work/'Copy to TF1/Roms/APPS/N-Gage Menu.sh').read_bytes()
     assert b'\r' not in (work/'Copy to TF1/Roms/APPS/N-Gage Menu.sh').read_bytes()
+    import runpy
+    tile = runpy.run_path(str(setup/'tile_manager.py'))
+    with zipfile.ZipFile(setup/'menu.zip') as menu_zip, zipfile.ZipFile(setup/'runtime.zip') as runtime_zip:
+        assert tile['sha'](menu_zip.read('ngage.png')) == tile['ICON_SHA']
+        assert menu_zip.read('manage.py') == (setup/'tile_manager.py').read_bytes()
+        assert runtime_zip.read('settings/QD-transparent.png') == (work/'Copy to TF1/Roms/APPS/Imgs/N-Gage Menu.png').read_bytes()
+        assert runtime_zip.read('settings/menu.py') == (setup/'ui/menu.py').read_bytes()
     apps=work/'Copy to TF1/Roms/APPS'
     assert [app.name for app in apps.glob('*.sh')]==['N-Gage Menu.sh']
     sys.path.insert(0,str(setup))

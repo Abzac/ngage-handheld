@@ -19,7 +19,7 @@ FLAG = KIT / 'enabled.flag'
 FAILED = Path('/tmp/ngage-menu.use-stock')
 STOCK_SHA = '0e8031a91db5cefd163c440d32c3c22f5a5161d0127636f1d8af1f832d8ed958'
 SELECTOR_SHA = 'bf1db31b29195c9dc06aa88bd5a57502dbf985bb07205188ff204eeb4faaacb4'
-ICON_SHA = 'd8758cb9bfeca31ffc9426dc9a9f984f428209ed15ee1581a69123697a7ec919'
+ICON_SHA = 'e9210b62c77b3aa0bf5c0e85c63ce54569590dd38b1dc358e583a761ab01000f'
 MENU_SHA = 'afc75d12be93d4ec96de795462cc9ebc744577aacea8f0b0cc8c268fe436ea3a'
 STOCK_REFRESH_SHA = 'd85e8ddaf7222c613bf042cf16615136eb665fd2a6cf9fa15477518f49bbe39f'
 TILE_MODE = b'N-Gage tile enabled\n'
@@ -54,7 +54,7 @@ def patched_selector(original, files):
        [ -x {KIT}/start.sh ] && [ -x {KIT}/menu.bin ] && [ -x {KIT}/stock-menu.bin ] && [ -x /usr/bin/python3 ] &&
        [ -f /mnt/mmc/N-Gage/settings/ports.py ] &&
        {{ grep -qxF 'Stock Menu refresh' {FLAG} ||
-          {{ grep -qxF 'N-Gage tile enabled' {FLAG} && [ "$(sha256sum {ICON} 2>/dev/null | cut -d' ' -f1)" = {ICON_SHA} ]; }}; }} &&
+          {{ grep -qxF 'N-Gage tile enabled' {FLAG} && [ "$(sha256sum {ICON} 2>/dev/null | cut -d' ' -f1)" = {files['ngage.png']} ]; }}; }} &&
        /usr/bin/sha256sum --check --status <<'NGAGE_TILE_FILES'
 {rows}
 NGAGE_TILE_FILES

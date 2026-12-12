@@ -38,7 +38,7 @@ ENGLISH={
     'Настройки N-Gage':'N-Gage Settings','Для всех игр N-Gage':'For all N-Gage games',
     'Быстрый старт':'Fast boot','Динамические MIPS':'Dynamic MIPS',
     'Сглаживание':'Smoothing','Мягкость краёв':'Edge softness',
-    'Пересобрать снимок Nokia':'Rebuild Nokia snapshot','Диск C: игры':'Game saves (drive C)',
+    'Пересобрать снимок Fast Boot':'Rebuild Fast Boot snapshot','Диск C: игры':'Game saves (drive C)',
     'Оболочка приставки':'System Menu','Оболочка с N-Gage':'N-Gage Menu','Штатная оболочка':'Stock Menu',
     'Вкл.':'On','Выкл.':'Off','Выбери игру':'Select a game','Диск C:':'Drive C',
     'Сбросить диск C:':'Reset drive C','Восстановить из копии':'Restore a backup',
@@ -57,9 +57,9 @@ ENGLISH={
     'У игры пока нет файла сохранения.':'There is no save for this game yet.',
     'Резервных копий пока нет.':'No backups yet.',
     '← →  Мягкость':'← →  Softness','A  Переключить':'A  Toggle','A  Выбрать':'A  Select',
-    'B  Выход':'B  Exit','B  Назад':'B  Back','Пересборка снимка Nokia':'Rebuilding Nokia snapshot',
+    'B  Выход':'B  Exit','B  Назад':'B  Back','Пересборка снимка Fast Boot':'Rebuilding Fast Boot snapshot',
     'Загрузка Symbian без игровой карты…':'Starting Symbian without a game card…',
-    'Пересобрать снимок Nokia?':'Rebuild the Nokia snapshot?',
+    'Пересобрать снимок Fast Boot?':'Rebuild the Fast Boot snapshot?',
     'Начать игру с чистым диском?':'Start this game with a clean drive?',
     'Восстановить эту копию?':'Restore this backup?',
     'Около 24 секунд. Сохранения игр останутся на месте.':'About 24 seconds. Your game saves are kept.',
@@ -68,7 +68,7 @@ ENGLISH={
     'Сначала закрой игру.':'Close the game first.',
     'Диск сброшен. Сохранение лежит в копиях.':'Drive reset. Your save is in Backups.',
     'Копия восстановлена.':'Backup restored.',
-    'Снимок Nokia готов. Игровые сохранения на месте.':'Nokia snapshot ready. Your game saves are safe.',
+    'Снимок Fast Boot готов. Игровые сохранения на месте.':'Fast Boot snapshot ready. Your game saves are safe.',
     'Сбой пересборки. Подробности в warm-boot/rebuild.log.':'Snapshot failed. See warm-boot/rebuild.log.',
     'Выбрана оболочка с плиткой N-Gage.':'N-Gage Menu is selected.',
     'Выбрана штатная оболочка.':'Stock Menu is selected.',
@@ -175,7 +175,7 @@ class Menu:
             p=options()
             return [('fastboot','Быстрый старт',val(p['fastboot']),True),
                     ('dynamic_mips','Динамические MIPS',val(p['dynamic_mips']),True),
-                    ('rebuild','Пересобрать снимок Nokia','›',True)]
+                    ('rebuild','Пересобрать снимок Fast Boot','›',True)]
         if self.page=='tile':
             return [('enable','Оболочка с N-Gage','',True),('stock','Штатная оболочка','',True)]
         if self.page=='games':
@@ -278,7 +278,7 @@ class Menu:
         if self.worker is None or self.worker.poll() is None:return
         ok=self.worker.returncode==0
         self.worker=None;self.guard.close();self.guard=None
-        self.notice='Снимок Nokia готов. Игровые сохранения на месте.' if ok else 'Сбой пересборки. Подробности в warm-boot/rebuild.log.'
+        self.notice='Снимок Fast Boot готов. Игровые сохранения на месте.' if ok else 'Сбой пересборки. Подробности в warm-boot/rebuild.log.'
     def paint(self,screen):
         im=Image.new('RGBA',(640,480),BG);d=ImageDraw.Draw(im)
         def label(x,y,s,size=21,color=FG):d.text((x,y),tr(s),font=font(size),fill=color,anchor='lm')
@@ -330,7 +330,7 @@ class Menu:
             im.alpha_composite(Image.new('RGBA',im.size,(0,0,0,170)))
             d.rounded_rectangle((24,146,616,341),radius=13,fill='#142231',outline='#53849c',width=2)
             if self.worker:
-                label(48,189,'Пересборка снимка Nokia',26)
+                label(48,189,'Пересборка снимка Fast Boot',26)
                 label(48,244,'Загрузка Symbian без игровой карты…',20,MUTED)
                 seconds=int(time.monotonic()-self.started)
                 label(48,299,f'Прошло {seconds} с' if RUSSIAN else f'Elapsed: {seconds} s',19,BLUE)
@@ -344,7 +344,7 @@ class Menu:
                 for i,line in enumerate(lines[:3]):label(48,235+26*i,line,19)
                 label(48,311,'A  OK',17,BLUE)
             else:
-                what='Пересобрать снимок Nokia?' if self.confirm=='rebuild' else ('Сбросить выбранные данные?' if self.confirm=='reset' else 'Восстановить эту копию?')
+                what='Пересобрать снимок Fast Boot?' if self.confirm=='rebuild' else ('Сбросить выбранные данные?' if self.confirm=='reset' else 'Восстановить эту копию?')
                 detail='Около 24 секунд. Сохранения игр останутся на месте.' if self.confirm=='rebuild' else self.engine+' · '+self.catalog.get(self.game,self.game)
                 label(48,184,what,26);label(48,229,detail,19,MUTED)
                 if self.confirm!='rebuild':label(48,255,'Текущий прогресс сохранится в резервной копии.',17,MUTED)

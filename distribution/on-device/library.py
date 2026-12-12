@@ -389,14 +389,14 @@ class AdvancedMenu(platform_menu.Menu):
             image.alpha_composite(Image.new('RGBA',image.size,(0,0,0,165)))
             draw.rounded_rectangle((16,104,624,388),radius=8,outline=accent,fill='#172933',width=2)
             if self.worker:
-                heading=lang('Rebuilding Nokia snapshot','Пересборка снимка Nokia')
+                heading=lang('Rebuilding Fast Boot snapshot','Пересборка снимка Fast Boot')
                 body=lang('Starting Symbian without a game card.','Запускается Symbian без игровой карты.')
                 text(34,322,f'{int(time.monotonic()-self.started)} '+lang('s elapsed','с прошло'),18,accent)
             elif self.notice:
                 heading=titles[self.page];body=platform_menu.tr(self.notice)
                 text(34,322,'A / B   OK',18,accent)
             else:
-                heading=(lang('Rebuild Nokia snapshot?','Пересобрать снимок Nokia?') if self.confirm=='rebuild'
+                heading=(lang('Rebuild Fast Boot snapshot?','Пересобрать снимок Fast Boot?') if self.confirm=='rebuild'
                          else lang('Reset selected data?','Сбросить выбранные данные?') if self.confirm=='reset'
                          else lang('Restore this backup?','Восстановить эту копию?'))
                 body=(lang('Takes about 24 seconds. Game saves are kept.','Около 24 секунд. Игровые сохранения останутся на месте.') if self.confirm=='rebuild'

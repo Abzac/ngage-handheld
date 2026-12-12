@@ -34,7 +34,7 @@ To add another game, repeat step 4 and reopen the library. You can also use **St
 
 ## Updating an existing installation
 
-Replace the supplied installer files in **N-Gage/Setup** and **Roms/APPS** with the files from the new download. Keep your own firmware, games, customized controls and covers. In the app run **Start → Initial N-Gage setup** again. The installer upgrades the recognized older EKA2L1 C++ library and keeps a copy beside it. Your game saves remain in the same folder.
+Replace the supplied installer files in **N-Gage/Setup** and **Roms/APPS** with the files from the new download. Keep your own firmware, games, customized controls and covers. In the app run **Start → Initial N-Gage setup** again. This also refreshes the Apps and platform tile artwork from an earlier public release. An enabled tile stays enabled. The installer upgrades the recognized older EKA2L1 C++ library and keeps a copy beside it. Your game saves remain in the same folder.
 
 ## Files on the card
 
