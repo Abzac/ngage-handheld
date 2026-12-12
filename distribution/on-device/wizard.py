@@ -1,4 +1,5 @@
 """First-run screen shared by the TF-1 Apps entry and Settings."""
+from contextlib import ExitStack
 from pathlib import Path
 import os
 import select
@@ -13,13 +14,26 @@ from PIL import Image,ImageDraw
 from menu import Screen,input_device,font,sdl2
 from installer import initial_setup, import_games, KIT, RUNTIME
 
+
+class GamepadError(RuntimeError):
+    """The wizard can no longer read button presses."""
+
 def main(action=None,screen=None,fd=None):
-    russian=os.environ.get('NGAGE_LANGUAGE')=='ru'
-    def t(en,ru): return ru if russian else en
     action=action or (sys.argv[1] if len(sys.argv)>1 else 'setup')
     if action not in ('setup','first','import','enable','original'):raise SystemExit(2)
-    standalone=screen is None
-    if standalone:screen=Screen();fd=input_device()
+    with ExitStack() as cleanup:
+        if screen is None:
+            screen = Screen()
+            cleanup.callback(screen.close)
+        if fd is None:
+            fd = input_device()
+            cleanup.callback(os.close, fd)
+        return run_wizard(action, screen, fd)
+
+
+def run_wizard(action: str, screen: Screen, fd: int):
+    russian=os.environ.get('NGAGE_LANGUAGE')=='ru'
+    def t(en,ru): return ru if russian else en
     event=struct.Struct('@llHHi')
     def draw(title,body,footer):
         image=Image.new('RGBA',(640,480),'#101a23')
@@ -43,11 +57,20 @@ def main(action=None,screen=None,fd=None):
         sdl2.SDL_PumpEvents()
     def button():
         while True:
-            if select.select([fd],[],[],.15)[0]:
-                for _,_,kind,key,value in event.iter_unpack(os.read(fd,event.size*64)):
-                    if kind==1 and value==1 and key in (304,305,312):
-                        return key
             sdl2.SDL_PumpEvents()
+            try:
+                if not select.select([fd], [], [], .15)[0]:
+                    continue
+                data = os.read(fd, event.size * 64)
+            except BlockingIOError:
+                continue
+            except (OSError, ValueError) as exc:
+                raise GamepadError(f'Cannot read gamepad: {exc}') from exc
+            if not data:
+                raise GamepadError('Gamepad disconnected.')
+            for _,_,kind,key,value in event.iter_unpack(data):
+                if kind==1 and value==1 and key in (304,305,312):
+                    return key
 
     back=t('A / B  Back','A / B  Назад')
     source=t('On the card: N-Gage/Setup/Games','На карте: N-Gage/Setup/Games')
@@ -95,9 +118,9 @@ def main(action=None,screen=None,fd=None):
         if found:body+='\n'+source
         draw(t('Setup complete','Настройка завершена'),body,t('A  Review import      B  Library','A  Перейти к импорту      B  Библиотека') if found else back)
         if button()==304 and found:import_screen()
+    except GamepadError:
+        raise
     except Exception as exc:
         (here/'setup-error.txt').write_text(traceback.format_exc(),encoding='utf8')
         draw(t('Action stopped','Действие остановлено'),str(exc),back);button()
-    finally:
-        if standalone:os.close(fd);screen.close()
 if __name__=='__main__':main()
