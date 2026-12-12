@@ -48,6 +48,8 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
             runtime.extract('library/'+module,work)
         assert 'settings/N-Gage-Settings.sh' not in runtime.namelist()
         assert 'appearance/frames/Neutral.png' in runtime.namelist()
+        for suffix in ('glsl', 'glslp'):
+            assert runtime.read('appearance/shaders/N-Gage-Soft.' + suffix)
         assert 'library/paged_card.py' in runtime.namelist()
         cpp=runtime.read('eka2l1/libstdc++.so.6')
         assert b'GLIBCXX_3.4.32\0' in cpp
