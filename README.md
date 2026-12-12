@@ -34,4 +34,6 @@ The hardware reference is the 640 × 480 RG35XXSP (Allwinner H700) on Stock OS M
 | [eka2l1-libretro](../../../eka2l1-libretro) | Alternative Symbian core and the H700 frontend and worker for input, graphics, shared saves and application exit. |
 | [unicorn](../../../unicorn) | ARM CPU emulation used by NGVM, tuned for the H700. |
 
+The catalog owns the copyable Roms/N-Gage game folders. GitHub Actions checks out the exact catalog revision listed in [the component manifest](distribution/revisions.json) and packages them with the player. The release uses the tested binaries; the manual H700 rebuild workflow produces a separate candidate for testing.
+
 The archive runs on the handheld. Windows and Linux can prepare the card and use the optional card-building tools. Desktop emulator packages are separate projects.

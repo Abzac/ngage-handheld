@@ -1,3 +1,3 @@
-The FAT16 builder and offline browser engine come from plasticbugs/n-gage v1.4.1 (755ad13). The controller profiles and cover thumbnails come from the ngage-catalog companion project. Cover artwork belongs to the respective rights holders.
+The FAT16 builder and offline browser engine come from plasticbugs/n-gage v1.4.1 (755ad13).
 
-N-Gage-game-folders.zip is the catalog release's complete template set. Run `python build_templates.py` in ngage-catalog and copy `downloads/N-Gage-game-folders.zip` here when updating it. The player expands these templates into the copyable TF-1 tree. The 28 folder names match the reference library. Full-size template covers match the hardware inventory by SHA-256. The smaller thumbnails in profiles.zip supply fallback artwork for manual imports.
+The companion ngage-catalog repository owns each title's controls.keys, cover.png and empty E/System in Roms/N-Gage. Smaller fallback images for manual imports live in its media/import-covers directory. The player reads the pinned catalog checkout directly. Its internal profiles.zip is generated during packaging. See [the build guide](../BUILD.md).

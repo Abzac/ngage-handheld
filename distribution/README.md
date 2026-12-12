@@ -11,4 +11,4 @@ Download **N-Gage-RG35XXSP-offline.zip** from the project's Releases page. Both 
 | [MMC.md](MMC.md) | Build an MMC image if you prefer one to a game folder. |
 | [BUILD.md](BUILD.md) | Rebuild the release ZIP or the emulator binaries. |
 
-For maintainers, `build.py` creates the player ZIP and `check_release.py` verifies it. `build_frames.py` creates the separate custom-frame ZIP. The installer and launcher scripts are in `on-device/`, the files installed for the emulators in `runtime/`, and the compiled H700 components in `prebuilt/`.
+For maintainers, `build.py` creates the player ZIP and `check_release.py` verifies it. `build_frames.py` creates the separate custom-frame ZIP. The installer and launcher scripts are in `on-device/`, the files installed for the emulators in `runtime/`, and the compiled H700 components in `prebuilt/H700/`.

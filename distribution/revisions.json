@@ -1,0 +1,18 @@
+{
+  "catalog": {
+    "repository": "ngage-catalog",
+    "commit": "b55b80113ffd04566e857c8a264939b828f72c9d"
+  },
+  "ngvm": {
+    "repository": "ngvm-libretro",
+    "commit": "46ca46deec622730d96d66abcd7aa08f611e907e"
+  },
+  "eka": {
+    "repository": "eka2l1-libretro",
+    "commit": "f673ce73bb74731dcb28329e488469ae568c0325"
+  },
+  "unicorn": {
+    "repository": "unicorn",
+    "commit": "11102a043c78f7f1e8f4bb062f3f6b15fa119e3a"
+  }
+}

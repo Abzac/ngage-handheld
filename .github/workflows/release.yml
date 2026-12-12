@@ -8,8 +8,18 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    env:
+      NGAGE_CATALOG: ${{ github.workspace }}/.deps/catalog
     steps:
       - uses: actions/checkout@v4
+      - id: pins
+        run: python3 distribution/revisions.py
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pins.outputs.catalog_repo }}
+          ref: ${{ steps.pins.outputs.catalog_ref }}
+          path: .deps/catalog
+          persist-credentials: false
       - run: python3 distribution/build.py
       - run: python3 distribution/check_release.py dist/N-Gage-RG35XXSP-offline.zip
       - uses: actions/upload-artifact@v4

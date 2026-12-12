@@ -10,6 +10,7 @@ import zipfile
 
 archive=Path(sys.argv[1])
 from check_paths import check
+from build import CATALOG
 check(archive.name,archive.read_bytes())
 with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
     work=Path(work)
@@ -23,13 +24,29 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
     assert [app.name for app in apps.glob('*.sh')]==['N-Gage Menu.sh']
     sys.path.insert(0,str(setup))
     from library_scan import discover
-    pins=Path(__file__).resolve().parent/'inputs/N-Gage-game-folders.zip'
-    with zipfile.ZipFile(pins) as templates:
+    downloads=work/'catalog-downloads'
+    subprocess.run([sys.executable,str(CATALOG/'build_templates.py'),'--out',str(downloads)],check=True)
+    with zipfile.ZipFile(downloads/'N-Gage-game-folders.zip') as templates, zipfile.ZipFile(setup/'profiles.zip') as profiles:
         assert templates.testzip() is None
         assert all(release.read('Copy to TF1/'+n)==templates.read(n) for n in templates.namelist())
         folders=work/'Copy to TF1/Roms/N-Gage'
-        assert len(list(folders.iterdir()))==28 and not discover(folders)
-        for folder in folders.iterdir():
+        titles=json.loads((CATALOG/'template-titles.json').read_bytes())
+        assert {p.name for p in folders.iterdir()}==set(titles.values()) and not discover(folders)
+        assert set(downloads.glob('*.zip'))=={downloads/(i+'.zip') for i in titles}|{downloads/'N-Gage-game-folders.zip'}
+        fallback_images=list((CATALOG/'media/import-covers').glob('*.png'))
+        assert fallback_images
+        assert set(profiles.namelist())=={'Keys/'+t+'.keys' for t in titles.values()}|{'Imgs/'+p.name for p in fallback_images}
+        assert all(profiles.read('Imgs/'+p.name)==p.read_bytes() for p in fallback_images)
+        for game_id,title in titles.items():
+            folder=folders/title
+            source=CATALOG/'Roms/N-Gage'/title
+            with zipfile.ZipFile(downloads/(game_id+'.zip')) as single:
+                root='Roms/N-Gage/'+title+'/'
+                assert set(single.namelist())=={root+'cover.png',root+'controls.keys',root+'E/System/'}
+                assert all(single.read(n)==templates.read(n) for n in single.namelist())
+                assert single.read(root+'cover.png')==(source/'cover.png').read_bytes()
+                assert single.read(root+'controls.keys')==(source/'controls.keys').read_bytes().replace(b'\r\n',b'\n')
+            assert profiles.read('Keys/'+title+'.keys')==(folder/'controls.keys').read_bytes()
             assert {p.name for p in folder.iterdir()}=={'E','controls.keys','cover.png'}
             assert (folder/'cover.png').read_bytes().startswith(b'\x89PNG') and (folder/'controls.keys').stat().st_size>0
             assert (folder/'E/System').is_dir() and not list((folder/'E/System').iterdir())

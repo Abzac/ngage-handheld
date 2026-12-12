@@ -4,12 +4,22 @@ import ast
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import sys
 import zipfile
 
 HERE=Path(__file__).resolve().parent
 PROJECT=HERE.parent
 SETUP='Copy to TF1/N-Gage/Setup/'
+CATALOG=Path(os.environ.get('NGAGE_CATALOG', PROJECT.parent/'ngage-catalog')).resolve()
+
+def catalog_folders():
+    if not (CATALOG/'game_folders.py').is_file():
+        raise SystemExit('Place the pinned ngage-catalog checkout beside ngage-handheld, or set NGAGE_CATALOG. See distribution/BUILD.md.')
+    sys.path.insert(0,str(CATALOG))
+    from game_folders import game_folders
+    return list(game_folders())
 
 def read(path):
     data=path.read_bytes()
@@ -17,33 +27,42 @@ def read(path):
         return (data[3:] if data.startswith(b'\xef\xbb\xbf') else data).replace(b'\r\n',b'\n')
     return data
 
-def zip_bytes(files, base=None):
-    # Keep the precompressed ARM binaries, PNGs and nested ZIPs independent of host zlib.
-    stream=io.BytesIO(base or b'')
-    with zipfile.ZipFile(stream,'a' if base else 'w') as z:
-        if set(z.namelist()).intersection(files):
-            raise ValueError('A runtime input duplicates a pinned binary')
+def zip_bytes(files, compress=()):
+    stream=io.BytesIO()
+    with zipfile.ZipFile(stream,'w') as z:
         for name,data in sorted(files.items()):
             info=zipfile.ZipInfo(name,(2020,1,1,0,0,0))
             info.create_system=3
             mode=0o755 if name.endswith('.sh') or name.endswith('/worker') else 0o644
             info.external_attr=(0o40755 << 16 | 0x10) if name.endswith('/') else (0o100000|mode)<<16
-            z.writestr(info,data)
+            z.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED if name in compress else zipfile.ZIP_STORED)
     return stream.getvalue()
 
 def files_from(root):
     return {f.relative_to(root).as_posix():read(f) for f in root.rglob('*') if f.is_file() and '__pycache__' not in f.parts}
 
-def build(out):
-    binaries=(HERE/'prebuilt/H700.zip').read_bytes()
+def build(out, cores=None):
+    binaries=files_from(HERE/'prebuilt/H700')
     runtime=files_from(HERE/'runtime')
+    if cores is not None:
+        # Refuse partial overrides: a guest kernel and its host adapters must match.
+        for name in binaries:
+            binaries[name]=read(cores/name)
+        for name in ('warm-boot/warm_id.h','library/folder_library.so','library/folder_paged_library.so',
+                     'library/hostdrive.py','library/paged_card.py'):
+            runtime[name]=read(cores/name)
     for folder in ('settings','appearance'):
         runtime.update({folder+'/'+k:v for k,v in files_from(PROJECT/folder).items()})
     runtime.pop('settings/N-Gage-Settings.sh', None)
     runtime['Play-Card.sh']=runtime['settings/Play-Card.sh']
     menu={f.name:read(f) for f in (PROJECT/'tile').iterdir() if f.suffix in ('.py','.sh')}
     menu.update(files_from(HERE/'menu'))
-    bundles={'runtime.zip':zip_bytes(runtime,binaries),'menu.zip':zip_bytes(menu),'profiles.zip':(HERE/'inputs/profiles.zip').read_bytes()}
+    if runtime.keys() & binaries.keys():
+        raise ValueError('Duplicate runtime and prebuilt paths')
+    folders=catalog_folders()
+    profiles={'Keys/'+title+'.keys':assets['controls.keys'] for _,title,assets in folders}
+    profiles.update({'Imgs/'+p.name:p.read_bytes() for p in (CATALOG/'media/import-covers').glob('*.png')})
+    bundles={'runtime.zip':zip_bytes({**runtime,**binaries},binaries),'menu.zip':zip_bytes(menu),'profiles.zip':zip_bytes(profiles)}
     payload=dict(bundles)
     payload['checksums.json']=json.dumps({n:hashlib.sha256(b).hexdigest() for n,b in bundles.items()},sort_keys=True).encode()
     for name in ('installer.py','wizard.py','seed.py','library.py','gamefiles.py'):
@@ -59,9 +78,9 @@ def build(out):
     payload['Games/PUT GAMES HERE.txt']=b'One folder, ZIP or MMC per game. See INSTALL.txt or INSTALL.ru.txt in the player download.'
     files={SETUP+n:b for n,b in payload.items()}
     files['Copy to TF1/N-Gage/PUT SYM.ROM HERE.txt']=b'Put your Nokia sym.rom beside this note.'
-    with zipfile.ZipFile(HERE/'inputs/N-Gage-game-folders.zip') as templates:
-        for name in templates.namelist():
-            files['Copy to TF1/'+name]=templates.read(name)
+    for _,title,assets in folders:
+        for name,data in assets.items():
+            files['Copy to TF1/Roms/N-Gage/'+title+'/'+name]=data
     files['Optional tools/MMC.md']=read(HERE/'MMC.md')
     files['Compatibility.md']=read(HERE/'COMPATIBILITY.md')
     files['README.md']=read(HERE/'offline/README.md')
@@ -83,5 +102,7 @@ def build(out):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',type=Path,default=PROJECT/'dist')
-    build(parser.parse_args().out)
+    parser.add_argument('--cores',type=Path,help='Complete freshly built H700 component tree for a candidate release')
+    args=parser.parse_args()
+    build(args.out,args.cores)
 

@@ -1,0 +1,28 @@
+name: Package optional display frames
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check optional artwork settings
+        env:
+          SOURCE: ${{ vars.FRAMES_REPOSITORY }}
+          REVISION: ${{ vars.FRAMES_REVISION }}
+        run: |
+          test -n "$SOURCE" && [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo "Set FRAMES_REPOSITORY and FRAMES_REVISION to your artwork repository and commit."; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.FRAMES_REPOSITORY }}
+          ref: ${{ vars.FRAMES_REVISION }}
+          token: ${{ secrets.FRAMES_READ_TOKEN || github.token }}
+          path: .deps/frames
+          persist-credentials: false
+      - run: python3 distribution/build_frames.py .deps/frames dist/N-Gage-optional-branded-frames.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Optional-N-Gage-frames
+          path: dist/*.zip
+          if-no-files-found: error
