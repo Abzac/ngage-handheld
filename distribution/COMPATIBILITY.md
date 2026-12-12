@@ -61,3 +61,11 @@ The two inspected base images contain byte-identical AArch64 glibc 2.35. An earl
 On each image's ARM libraries, QEMU on a PC loaded NGVM, the EKA2L1 core and its frontend, initialized the Nokia device from the owner's ROM, ran the install and imported a sample card into a template. Repeating setup preserved a sentinel save and custom controls. N-Gage Menu rendered the library through SDL's dummy video driver. These checks cover installation, library discovery and binary compatibility. LCD, input, audio and game performance require hardware.
 
 Windows and Linux are supported for copying the player, preparing library folders and building MMCs. The included executable cores are for AArch64 Linux on the SP.
+
+## Other screens and handhelds
+
+The Apps UI draws a 640 × 480 layout on SDL's logical canvas. The SP display wrapper checks the physical framebuffer for exactly 640 × 480 before opening the library or launching a game. The installer also checks for a 640-pixel framebuffer width when the system reports it. The bundled frames are 640 × 480 PNGs with a 352 × 416 game window at (144, 32).
+
+A port to a different display must fit the frame and the RetroArch game viewport together. For example, a 720 × 720 screen could center a 720 × 540 composition with 90 pixels above and below. The SP player has no such display profile.
+
+The folder layout, game profiles and shared saves can be reused on another device. For a Linux port, check the target CPU and ABI, Python 3.10, SDL, graphics libraries, input events, RetroArch and storage paths. Another AArch64 board may be able to run the compiled cores if its libraries match. A different architecture needs target builds of the native components. The optional Stock OS tile is tied to specific Anbernic firmware. Android would also need its own frontend integration and native builds.

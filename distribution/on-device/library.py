@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 SETUP = Path(__file__).resolve().parent
 ROOT = Path('/mnt/mmc/N-Gage')
 LIBRARY = ROOT.parent / 'Roms/N-Gage'
-sys.path.insert(0, str(ROOT / 'settings'))
+sys.path[:0]=[str(SETUP/'ui'),str(SETUP),str(ROOT/'settings')]
 from gamefiles import archive_game, backup_game, latest_backup, restore_game, removed_games, restore_archived
 from control import activity_lock, game_active, atomic_write
 import menu as platform_menu
@@ -367,13 +367,13 @@ class AdvancedMenu(platform_menu.Menu):
             text(x+13,y+8,label,20,ink if enabled else muted,width-32-space)
             if status:draw.text((x+width-14,y+10),status,anchor='rt',font=font(18),fill=accent if enabled else muted)
         text(18,9,'N-Gage Menu',29)
-        scope={'C':lang('Phone drive C:','Диск C: телефона'),'E':lang('Card E: changes','Изменения карты E:'),'Profile':lang('Game profile','Профиль игры')}[self.kind]
+        scope=platform_menu.tr(self.scope_label(self.kind))
         titles={'main':lang('N-Gage Settings','Настройки N-Gage'),'ngvm':lang('NGVM settings','Настройки NGVM'),
-                'games':self.engine+' · '+lang('Saves','Сохранения'),'volumes':lang('Save storage','Хранилище сохранений'),
+                'games':lang('Game saves','Сохранения игр'),'volumes':lang('Game saves','Сохранения игр'),
                 'disk':scope,'copies':lang('Backups','Резервные копии')}
         detail=self.page in ('volumes','disk','copies')
         text(20,54 if detail else 76,titles[self.page],25)
-        if detail:text(20,92,self.engine+' · '+self.catalog.get(self.game,self.game or ''),17,muted)
+        if detail:text(20,92,self.catalog.get(self.game,self.game or ''),17,muted)
         rows=self.rows()
         index=self.selected(rows)
         first=max(0,index-5)
@@ -397,10 +397,11 @@ class AdvancedMenu(platform_menu.Menu):
                 text(34,322,'A / B   OK',18,accent)
             else:
                 heading=(lang('Rebuild Fast Boot snapshot?','Пересобрать снимок Fast Boot?') if self.confirm=='rebuild'
+                         else lang('Back up game saves?','Создать копию сохранений?') if self.confirm=='backup'
                          else lang('Reset selected data?','Сбросить выбранные данные?') if self.confirm=='reset'
                          else lang('Restore this backup?','Восстановить эту копию?'))
                 body=(lang('Takes about 24 seconds. Game saves are kept.','Около 24 секунд. Игровые сохранения останутся на месте.') if self.confirm=='rebuild'
-                      else self.engine+' · '+self.catalog.get(self.game,self.game or '')+' · '+scope+'. '+lang('Current progress will be backed up.','Текущий прогресс сохранится в резервной копии.'))
+                      else self.catalog.get(self.game,self.game or '')+' · '+scope+'. '+lang('Current progress will be backed up.','Текущий прогресс сохранится в резервной копии.'))
                 row(32,283,274,lang('Cancel','Отмена'),not self.yes)
                 row(331,283,274,lang('Confirm','Подтвердить'),self.yes)
                 text(34,344,lang('← →  Choose     A  Confirm     B  Back','← →  Выбор     A  Подтвердить     B  Назад'),17,muted)

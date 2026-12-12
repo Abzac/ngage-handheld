@@ -44,6 +44,8 @@ Replace the supplied installer files in **N-Gage/Setup** and **Roms/APPS** with 
 
 Both emulators read and write the same internal phone folder, for example **saves_RA/Roms/N-Gage/Rayman 3/C/**. Switching cores keeps that progress. For a full backup close the game and copy **saves_RA/Roms/N-Gage/** and **Roms/N-Gage/** to your computer. NGVM records writes to card E in the save tree. EKA2L1 can write to the game's actual E folder. On a replacement card use the same title folder names and restore both trees.
 
+On the SP, open **Start → N-Gage Settings → Game saves**, choose a title and select **Back up saves** or **Restore a backup**. The dates shown here include backups made with **X** in the library.
+
 ## Where to get sym.rom
 
 Use a backup from your Nokia N-Gage or a previous installation. The catalog links to the reference image and explains how to dump your phone. The installer checks the size (**18,612,224 bytes**) and MD5 (`64a95a4a884cf4cc15a566b856603193`). On Windows you can check the file with `Get-FileHash .\sym.rom -Algorithm MD5`. On Linux use `md5sum sym.rom`. [Firmware and game files in the N-Gage catalog](https://github.com/Abzac/ngage-catalog#firmware-and-game-files)

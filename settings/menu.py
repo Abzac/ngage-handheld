@@ -13,6 +13,7 @@ from PIL import Image,ImageDraw,ImageFont
 import sdl2
 from control import ROOT,GAMES,activity_lock,game_active,options,set_option,set_shader,set_softness,visual
 import save_layout
+import gamefiles
 
 BG='#0b1018'
 FG='#f3f5f8'
@@ -26,7 +27,11 @@ TILE_CONTROL=Path('/mnt/mmc/N-Gage/Menu/manage.py')
 RUSSIAN = os.environ.get('NGAGE_LANGUAGE', 'en').strip().lower().replace('-', '_').split('_')[0] == 'ru'
 ENGLISH={
     'Установить / добавить игры':'Install / Add games', 'Запустить игру':'Play a game',
-    'Настройки NGVM':'NGVM options','Сохранения NGVM':'NGVM saves','Сохранения EKA2L1':'EKA2L1 saves',
+    'Настройки NGVM':'NGVM options','Сохранения игр':'Game saves',
+    'Создать резервную копию':'Back up saves','Создать копию сохранений?':'Back up game saves?',
+    'Копия сохранена.':'Backup saved.','Сохранений пока нет.':'No saves found.',
+    'Хранилище сохранений':'Save storage','Общие сохранения (C:)':'Shared phone saves (C:)',
+    'Изменения карты NGVM (E:)':'NGVM card changes (E:)', 'Профиль MMC в EKA2L1':'EKA2L1 MMC profile',
     'Диск C: телефона':'Phone drive C','Изменения карты E:':'Card E changes',
     'Профиль игры':'Game profile','Сбросить изменения E:':'Reset card E changes',
     'Сбросить профиль':'Reset game profile','Быстрый старт и частота процессора NGVM.':'Fast boot and NGVM CPU speed.',
@@ -143,13 +148,15 @@ class Screen:
 
 def val(on):return 'Вкл.' if on else 'Выкл.'
 def backup_label(path):
-    dt=datetime.strptime(path.name[:15],'%Y%m%d-%H%M%S')
+    name=path.name[5:] if path.name.startswith('save-') else path.name
+    try:dt=datetime.strptime(name[:15],'%Y%m%d-%H%M%S')
+    except ValueError:return path.name
     return dt.strftime('%d.%m.%Y   %H:%M:%S')
 
 class Menu:
     def __init__(self):
         self.page='main';self.cursor={};self.game=None
-        self.engine='NGVM';self.kind='C';self.catalog={}
+        self.kind='C';self.catalog={}
         self.confirm=None;self.yes=False;self.notice=''
         self.worker=None;self.guard=None;self.started=0;self.running=True
         self.tile_status=''
@@ -165,7 +172,7 @@ class Menu:
             return [('play','Play a game','›',True)] + install + [('shader','Сглаживание',val(on),True),
                     ('softness','Мягкость краёв',f'{strength} %',on),
                     ('ngvm','Настройки NGVM','›',True),
-                    ('NGVM','Сохранения NGVM','›',True),('EKA2L1','Сохранения EKA2L1','›',True),
+                    ('games','Сохранения игр','›',True),
                     ('tile','Оболочка приставки','›',TILE_CONTROL.is_file())]
         if self.page=='play':
             sys.path.insert(0,str(ROOT/'library'))
@@ -181,13 +188,27 @@ class Menu:
         if self.page=='games':
             return [(g,n,'›',True) for g,n in self.catalog.items()]
         if self.page=='volumes':
-            return [('C','Диск C: телефона','›',True),('E','Изменения карты E:','›',True)]
+            paths,folder=gamefiles.title_paths(self.game,ROOT)
+            backups=gamefiles.game_backups(folder)
+            rows=[('backup','Создать резервную копию','',gamefiles.has_saves(paths)),
+                  ('backups','Восстановить из копии',str(len(backups)),bool(backups))]
+            for kind in ('C','E','Profile'):
+                if save_layout.has_data(ROOT,self.game,kind) or save_layout.copies(ROOT,self.game,kind):
+                    rows.append((kind,self.scope_label(kind),'›',True))
+            return rows
+        if self.page=='copies' and self.kind=='Library':
+            _,folder=gamefiles.title_paths(self.game,ROOT)
+            return [(p,backup_label(p),'',True) for p in gamefiles.game_backups(folder)]
         copies=save_layout.copies(ROOT,self.game,self.kind)
         if self.page=='disk':
             reset={'C':'Сбросить диск C:','E':'Сбросить изменения E:','Profile':'Сбросить профиль'}[self.kind]
             return [('reset',reset,'›',save_layout.has_data(ROOT,self.game,self.kind)),
                     ('copies','Восстановить из копии',str(len(copies)),bool(copies))]
         return [(p,backup_label(p),'Перед сбросом' if '-reset' in p.name else 'До замены',True) for p in copies]
+    @staticmethod
+    def scope_label(kind):
+        return {'C':'Общие сохранения (C:)','E':'Изменения карты NGVM (E:)',
+                'Profile':'Профиль MMC в EKA2L1','Library':'Сохранения игр'}[kind]
     def selected(self,rows):
         return min(self.cursor.get(self.page,0),max(0,len(rows)-1))
     def question(self,action):
@@ -209,6 +230,16 @@ class Menu:
         else:
             with activity_lock():
                 if game_active(): raise ValueError('Сначала закрой игру.')
+                if self.kind=='Library':
+                    paths,folder=gamefiles.title_paths(self.game,ROOT)
+                    if action=='backup':
+                        saved=gamefiles.backup_saves(paths,folder)
+                        self.notice='Копия сохранена.' if saved else 'Сохранений пока нет.'
+                    else:
+                        gamefiles.restore_saves(paths,folder,action)
+                        self.notice='Копия восстановлена.'
+                    self.page='volumes'
+                    return
                 save_layout.change(ROOT,self.game,self.kind,None if action=='reset' else action)
             self.page='disk'
             self.notice='Диск сброшен. Сохранение лежит в копиях.' if action=='reset' else 'Копия восстановлена.'
@@ -224,7 +255,7 @@ class Menu:
             return
         if key in ('B','M'):
             if self.page=='main':self.running=False
-            else:self.page={'copies':'disk','disk':'volumes' if self.engine=='NGVM' else 'games',
+            else:self.page={'copies':'volumes' if self.kind=='Library' else 'disk','disk':'volumes',
                             'play':'main','volumes':'games','games':'main','tile':'main','ngvm':'main'}[self.page]
             return
         rows=self.rows()
@@ -258,8 +289,8 @@ class Menu:
                 self.open_installer=True
             elif item=='rebuild' and key=='A':self.question('rebuild')
             elif item=='ngvm' and key=='A':self.page='ngvm'
-            elif item in ('NGVM','EKA2L1') and key=='A':
-                self.engine=item;self.catalog=save_layout.game_list(ROOT,item,GAMES)
+            elif item=='games' and key=='A':
+                self.catalog=gamefiles.saved_games(ROOT,GAMES)
                 self.page='games';self.cursor['games']=0
             elif item=='tile' and key=='A':
                 self.tile_status=self.tile_action('status');self.page='tile'
@@ -267,10 +298,15 @@ class Menu:
             if self.page=='tile':
                 self.notice=self.tile_action(item);self.tile_status=self.tile_action('status')
             elif self.page=='games':
-                self.game=item;self.kind='C' if self.engine=='NGVM' else 'Profile'
-                self.page='volumes' if self.engine=='NGVM' else 'disk';self.cursor[self.page]=0
+                self.game=item;self.kind='Library'
+                self.page='volumes';self.cursor[self.page]=0
             elif self.page=='volumes':
-                self.kind=item;self.page='disk';self.cursor['disk']=0
+                if item in ('backup','backups'):
+                    self.kind='Library'
+                    if item=='backup':self.question('backup')
+                    else:self.page='copies';self.cursor['copies']=0
+                else:
+                    self.kind=item;self.page='disk';self.cursor['disk']=0
             elif self.page=='disk' and item=='copies':
                 self.page='copies';self.cursor['copies']=0
             else:self.question(item)
@@ -283,9 +319,9 @@ class Menu:
         im=Image.new('RGBA',(640,480),BG);d=ImageDraw.Draw(im)
         def label(x,y,s,size=21,color=FG):d.text((x,y),tr(s),font=font(size),fill=color,anchor='lm')
         def right(x,y,s,size=21,color=FG):d.text((x,y),tr(s),font=font(size),fill=color,anchor='rm')
-        scope={'C':'Диск C: телефона','E':'Изменения карты E:','Profile':'Профиль игры'}[self.kind]
-        title={'play':'Play a game','main':'Настройки N-Gage','ngvm':'Настройки NGVM','games':'Сохранения '+self.engine,
-               'volumes':'Сохранения NGVM','disk':self.engine+' · '+tr(scope),
+        scope=self.scope_label(self.kind)
+        title={'play':'Play a game','main':'Настройки N-Gage','ngvm':'Настройки NGVM','games':'Сохранения игр',
+               'volumes':'Хранилище сохранений','disk':scope,
                'copies':'Резервные копии','tile':'Оболочка приставки'}[self.page]
         label(24,34,title,31)
         if self.page=='main':label(25,75,'Для всех игр N-Gage',19,MUTED)
@@ -344,8 +380,9 @@ class Menu:
                 for i,line in enumerate(lines[:3]):label(48,235+26*i,line,19)
                 label(48,311,'A  OK',17,BLUE)
             else:
-                what='Пересобрать снимок Fast Boot?' if self.confirm=='rebuild' else ('Сбросить выбранные данные?' if self.confirm=='reset' else 'Восстановить эту копию?')
-                detail='Около 24 секунд. Сохранения игр останутся на месте.' if self.confirm=='rebuild' else self.engine+' · '+self.catalog.get(self.game,self.game)
+                what={'rebuild':'Пересобрать снимок Fast Boot?','backup':'Создать копию сохранений?',
+                      'reset':'Сбросить выбранные данные?'}.get(self.confirm,'Восстановить эту копию?')
+                detail='Около 24 секунд. Сохранения игр останутся на месте.' if self.confirm=='rebuild' else self.catalog.get(self.game,self.game)
                 label(48,184,what,26);label(48,229,detail,19,MUTED)
                 if self.confirm!='rebuild':label(48,255,'Текущий прогресс сохранится в резервной копии.',17,MUTED)
                 for i,word in enumerate(('Отмена','Пересобрать' if self.confirm=='rebuild' else 'Подтвердить')):

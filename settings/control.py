@@ -9,6 +9,9 @@ import tempfile
 import save_layout
 
 ROOT = Path(__file__).resolve().parent.parent
+if ROOT.name == 'Setup':
+    # The Apps UI can be opened from either card. The runtime and saves live on TF-1.
+    ROOT = Path('/mnt/mmc/N-Gage')
 GAMES = {
     'Asphalt Urban GT': 'Asphalt Urban GT',
     'Asphalt Urban GT 2': 'Asphalt Urban GT 2',

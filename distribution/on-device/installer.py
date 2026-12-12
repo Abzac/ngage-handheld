@@ -313,7 +313,8 @@ def refresh_menu_artwork():
     if not (RUNTIME/MARKER).is_file():
         return
     old_app = 'b8f83b275fdd956b54b56d6494eb94c5544ab0d9df1eb1d96d52fa0093bf200b'
-    old_settings = 'b9a34d0010e72f096fb9c05aa1c54971515f48964edfa07b302da08563376137'
+    old_settings = ('b9a34d0010e72f096fb9c05aa1c54971515f48964edfa07b302da08563376137',
+                    'ddf6736e1b2f936392d7b810efaa09b160308bdce9397545ce012f0ad36faafb')
     old_icon = 'd8758cb9bfeca31ffc9426dc9a9f984f428209ed15ee1581a69123697a7ec919'
     old_manager = '07eb68878611196359b515e2e2931a26919cc3f10f484a45a044c02a2e05451c'
     manager_v012 = 'e2efcc0131f84de9cc06f7e21e19e02f7e58eff4fd12d1b6880ce2f245497c34'
@@ -325,8 +326,8 @@ def refresh_menu_artwork():
         with verified_zip(HERE/'runtime.zip') as archive:
             tile.atomic(app, archive.read('settings/QD-transparent.png'), expected=(old_app,),
                         mode=stat.S_IMODE(app.stat().st_mode))
-    if tile.digest(RUNTIME/'settings/menu.py') == old_settings:
-        tile.atomic(RUNTIME/'settings/menu.py', settings, expected=(old_settings,),
+    if tile.digest(RUNTIME/'settings/menu.py') in old_settings:
+        tile.atomic(RUNTIME/'settings/menu.py', settings, expected=old_settings,
                     mode=stat.S_IMODE((RUNTIME/'settings/menu.py').stat().st_mode))
 
     manifest = KIT/'files.json'
@@ -347,7 +348,7 @@ def refresh_menu_artwork():
                    'manage.py': ((old_manager,manager_v012), archive.read('manage.py')),
                    'menu.bin': ((old_menu,), menu),
                    'route.py': ((old_route,), archive.read('route.py')),
-                   'settings.py': ((old_settings,), settings)}
+                   'settings.py': (old_settings, settings)}
         fixed = {name: tile.sha(archive.read(name)) for name in ('start.sh','shortcuts.py')}
     fixed.update({'dmenu_ln.stock': tile.SELECTOR_SHA,
                   'stock-menu.bin': tile.STOCK_REFRESH_SHA})
@@ -394,6 +395,8 @@ def refresh_player_defaults():
         'settings/ports.py': '8a1d3bc3c45ca4df61e14c33c29427a507a11b64ad74f6c3f0d55d8fc6a35671',
     }
     with verified_zip(HERE/'runtime.zip') as archive:
+        with archive.open('settings/gamefiles.py') as src:
+            add_missing(src,RUNTIME/'settings/gamefiles.py')
         for frame in ('QD-Silver','QD-Copper','Classic','Neutral'):
             for suffix in ('.png','.cfg'):
                 name = 'appearance/frames/'+frame+suffix

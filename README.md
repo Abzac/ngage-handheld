@@ -14,7 +14,7 @@ Explore first-generation games through screenshots and control guides, or downlo
 
 We expect any first-generation N-Gage game to run on the RG35XXSP with a complete copy of its game card and the library versions it needs. Copy the card contents into `Roms/N-Gage/<game>/E/` and keep the original layout, including any `System/Libs/` and `System/Programs/` directories and any DLLs beside the game's `.app`. [Games tested on the SP](distribution/COMPATIBILITY.md#games-tested-on-the-rg35xxsp)
 
-Games start with **EKA2L1** by default. In the first tunnel in *Ashen*, EKA2L1 reached **14.9 FPS** compared with **9.5 FPS** on NGVM. **NGVM** is a good alternative for *Rayman 3*. At the start of the first level it reached **21.1 FPS** compared with **19.3 FPS** on EKA2L1. Press **Y** on a game to choose its core. The menu remembers your choice for that title.
+Games start with **EKA2L1** by default. In the first tunnel in *Ashen*, EKA2L1 reached **14.9 FPS** compared with **9.5 FPS** on NGVM. **NGVM** can be a good alternative for some games. To see which feels smoother, highlight a game in the library and press **Y** to switch cores. The menu remembers your choice for each game.
 
 On the Allwinner H700, expect roughly **15–20 FPS** during play, with lighter scenes approaching 25 FPS. Every game we've played on the SP so far has felt playable. That pace feels familiar from the original N-Gage, though we haven't measured the same scenes on the phone.
 
@@ -37,8 +37,9 @@ After playing, back up `saves_RA/Roms/N-Gage/<game>/C/` for the shared phone sav
 
 Highlight a game and press **A** to play. **Y** selects its core, **Select** switches between the grid and list, and **Start → N-Gage Settings** opens the settings shown below.
 
-![N-Gage Settings with Edge softness selected at 85 percent](docs/images/menu-settings.png)
+![N-Gage Settings with Game saves selected](docs/images/menu-settings.png)
 
+- **Back up or restore progress.** Open **Game saves**, choose a title and select **Back up saves** or **Restore a backup**. A dated backup includes the phone save shared by both cores. Restoring it also backs up the current progress. **X** in the library offers a shortcut to the same backups.
 - **Change the frame.** During a game, press **M** to open RetroArch. From its main menu, open **Settings → On-Screen Display → On-Screen Overlay → Overlay Preset**. In `N-Gage/appearance/frames/`, choose **QD-Silver.cfg** (the default), **Classic.cfg**, **QD-Copper.cfg**, or **Neutral.cfg**. Turn off **Display Overlay** to hide the frame. Exit the game normally to remember the selection.
 - **Adjust smoothing.** In **N-Gage Settings**, highlight **Edge softness** and press **Left / Right** to change it in 5% steps. The setting is shared by both cores. **0%** gives the sharpest pixels, **100%** the softest edges, and **85%** is the default.
 - **Preview smoothing during play.** Press **M → Quick Menu → Shaders → Shader Parameters → Edge Softness (%)**. To keep the value, use **Shaders → Save Preset → Save Core Preset** before closing the game.

@@ -53,6 +53,7 @@ def build(out, cores=None):
     for folder in ('settings','appearance'):
         runtime.update({folder+'/'+k:v for k,v in files_from(PROJECT/folder).items()})
     runtime.pop('settings/N-Gage-Settings.sh', None)
+    runtime['settings/gamefiles.py']=read(HERE/'on-device/gamefiles.py')
     runtime['Play-Card.sh']=runtime['settings/Play-Card.sh']
     menu={f.name:read(f) for f in (PROJECT/'tile').iterdir() if f.suffix in ('.py','.sh')}
     menu.update(files_from(HERE/'menu'))

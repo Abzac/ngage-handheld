@@ -27,6 +27,8 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
         assert menu_zip.read('manage.py') == (setup/'tile_manager.py').read_bytes()
         assert runtime_zip.read('settings/QD-transparent.png') == (work/'Copy to TF1/Roms/APPS/Imgs/N-Gage Menu.png').read_bytes()
         assert runtime_zip.read('settings/menu.py') == (setup/'ui/menu.py').read_bytes()
+        assert runtime_zip.read('settings/save_layout.py') == (setup/'ui/save_layout.py').read_bytes()
+        assert runtime_zip.read('settings/gamefiles.py') == (setup/'gamefiles.py').read_bytes()
     apps=work/'Copy to TF1/Roms/APPS'
     assert [app.name for app in apps.glob('*.sh')]==['N-Gage Menu.sh']
     sys.path.insert(0,str(setup))
@@ -61,6 +63,35 @@ with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(archive) as release:
         app.parent.mkdir(parents=True)
         app.write_bytes(b'fixture')
         assert discover(folders)==[folders/'Rayman 3']
+        sys.path.insert(0,str(setup/'ui'))
+        from gamefiles import backup_game, game_backups, latest_backup, restore_saves, saved_games, title_paths
+        card=folders/'Rayman 3'
+        paths,history=title_paths(card.name,setup.parent)
+        paths['shared-C'].mkdir(parents=True)
+        slot=paths['shared-C']/'slot.dat'
+        assert backup_game(card,setup.parent) is None
+        slot.write_bytes(b'old progress')
+        first=backup_game(card,setup.parent)
+        assert first==latest_backup(card,setup.parent)
+        slot.write_bytes(b'new progress')
+        paths['card-changes'].mkdir()
+        delta=paths['card-changes']/'card.delta'
+        delta.write_bytes(b'card changes')
+        # A previous library backup may predate the first write to E:.
+        restore_saves(paths,history,first)
+        undo=latest_backup(card,setup.parent)
+        assert slot.read_bytes()==b'old progress' and delta.read_bytes()==b'card changes'
+        assert (undo/'shared-C/slot.dat').read_bytes()==b'new progress'
+        assert (undo/'card-changes/card.delta').read_bytes()==delta.read_bytes()
+        restore_saves(paths,history,undo)
+        assert slot.read_bytes()==b'new progress' and app.read_bytes()==b'fixture'
+        (history/'save-20991231-235959-000000-0000').mkdir()
+        assert len(game_backups(history))==3
+        card.rename(work/'shelved')
+        paths['shared-C'].parent.rename(work/'offline-saves')
+        assert 'Rayman 3' in saved_games(setup.parent,{})
+        restore_saves(paths,history,first)
+        assert slot.read_bytes()==b'old progress'
     for part,sha in json.loads((setup/'checksums.json').read_bytes()).items():
         assert hashlib.sha256((setup/part).read_bytes()).hexdigest()==sha
         with zipfile.ZipFile(setup/part) as inner:

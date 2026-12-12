@@ -22,7 +22,11 @@ A folder game's **controls.keys** sits next to its **E** directory. A prepared M
 | `Roms/N-Gage/<game>/E/` | The folder game's removable card. EKA2L1 can write directly here. |
 | `saves_RA/Roms/N-Gage/EKA2L1/` | EKA2L1's per-image profile when using the optional MMC path. |
 
-Select a title in N-Gage Menu and press **X → Back up saves** or **Restore latest backup**. Library snapshots go in `saves_RA/Roms/N-Gage/Backups/Library/<game>/`. To preserve everything, including files an EKA2L1 game wrote into its own card folder, close the game and copy both the save tree and the game library to your computer. Reuse the same folder names when restoring.
+Open **Start → N-Gage Settings → Game saves** and select the title. **Back up saves** copies its shared phone drive and any separate emulator data in the save tree. **Restore a backup** lets you choose a date. The manager copies your current progress before restoring. You can also find backups for games you have taken off the shelf.
+
+The **X** shortcut in the library uses the same backups in `saves_RA/Roms/N-Gage/Backups/Library/<game>/` and offers the latest one. To reset a single volume or recover a copy from an earlier reset, open the corresponding **Shared phone saves (C:)**, **NGVM card changes (E:)** or **EKA2L1 MMC profile** entry. These entries appear when the volume has data or a backup.
+
+For a complete transfer, close the game and copy both **saves_RA/Roms/N-Gage/** and **Roms/N-Gage/** to your computer. EKA2L1 writes a folder game's E: data directly inside the game folder, outside the manager's backups. Keep the same title folder names when restoring.
 
 With Fast Boot enabled, NGVM starts the phone once for each game's C: drive. After the system splash has closed and the phone services are ready, it records a snapshot and inserts the game card. The next launch resumes at card insertion. The game's own title screens still play.
 
