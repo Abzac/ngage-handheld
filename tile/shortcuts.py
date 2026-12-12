@@ -1,6 +1,4 @@
-"""Synchronize the Stock Menu shortcuts with the MMC files on TF-1."""
-import fcntl
-import itertools
+"""Synchronize the Linux handheld's PORTS shortcuts with the MMC files on TF-1."""
 import json
 import os
 from pathlib import Path
@@ -17,27 +15,29 @@ SAVED = SD/'N-Gage/Menu/Saved-Ports'
 PREFIX = 'N-Gage - '
 
 
-def sync(directory):
-    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        os.fsync(fd)
-    finally:
-        os.close(fd)
+if sys.platform == 'linux':
+    import fcntl
 
-
-def publish(path, data, mode):
-    with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.ngage-', delete=False) as out:
-        temp = Path(out.name)
+    def sync(directory):
+        fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
         try:
-            out.write(data)
-            out.flush()
-            os.fchmod(out.fileno(), mode)
-            os.fsync(out.fileno())
-            os.replace(temp, path)
+            os.fsync(fd)
         finally:
-            if temp.exists():
-                temp.unlink()
-    sync(path.parent)
+            os.close(fd)
+
+    def publish(path, data, mode):
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.ngage-', delete=False) as out:
+            temp = Path(out.name)
+            try:
+                out.write(data)
+                out.flush()
+                os.fchmod(out.fileno(), mode)
+                os.fsync(out.fileno())
+                os.replace(temp, path)
+            finally:
+                if temp.exists():
+                    temp.unlink()
+        sync(path.parent)
 
 
 def legacy_names():
@@ -56,11 +56,12 @@ def validate(names):
         raise ValueError('Conflicting N-Gage shortcut records')
 
 
-def free_name(stem, occupied):
+def free_name(stem, occupied) -> str:
     # Leave other ports intact, including a user's own port with the same title.
     # MU1 puts the displayed filename between double quotes in its launch script.
     label = stem.translate(str.maketrans({'$':'_', '`':"'", '"':"'", '\\':'_', '\n':' ', '\r':' '}))
-    for number in itertools.count():
+    number = 0
+    while True:
         tag = '' if number == 0 else (' [MMC]' if number == 1 else f' [MMC {number}]')
         suffix = tag+'.sh'
         size = 255-len(os.fsencode(PREFIX+suffix))
@@ -68,6 +69,7 @@ def free_name(stem, occupied):
         name = PREFIX+title+suffix
         if name.casefold() not in occupied:
             return name
+        number += 1
 
 
 def generated(card):
@@ -75,6 +77,8 @@ def generated(card):
 
 
 def switch(hide):
+    if sys.platform != 'linux':
+        raise SystemExit('Run this command on the Linux handheld to change its PORTS shortcuts.')
     with open('/tmp/ngage-menu.shortcuts.lock', 'a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if not PORTS.is_dir():
